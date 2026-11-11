@@ -11,6 +11,7 @@ Hands-on tests of AI models, with interactive demos you can play with right in t
 <!-- evals:start -->
 | Demo | Models |
 |---|---|
+| [MiniMax H3-Image — turns one photo into front, back, side and top views, and gets the sides right where Qwen Image 2.1 doesn't](https://eternityspring.github.io/ai-explorations/h3-image-multiview/) | MiniMax-H3-Image (Comfy-Org int8), Qwen Image 2.1 (int8), Claude Opus 5.5 (judge), ComfyUI 0.45 |
 | [P-H3-Image — loses to Qwen Image 2.1 on top-down views, and neither can turn to the side](https://eternityspring.github.io/ai-explorations/p-h3-image-multiview/) | P-H3-Image (int8, ComfyUI), P-H3-Image LoRA on MiniMax-H3 FL2VA (pruned int8), Qwen Image 2.1 (int8), Qwen3.8-27B (judge), ComfyUI 0.44 |
 | [Pika H3 Flex — 3× faster in 6 steps, but clay turns into polished 3D](https://eternityspring.github.io/ai-explorations/pika-h3-flex/) | Pika H3 Flex FL2VA LoRA (Comfy-Org bf16), MiniMax-H3 FL2VA (pruned int8), ComfyUI 0.39, mlx-whisper large-v3-turbo |
 | [Drama 3 vs IndexTTS 2.5 — speaks 10× sooner, with better emotion](https://eternityspring.github.io/ai-explorations/drama3-vs-indextts/) | Drama 3 int4 (fishaudio/drama-3-int4), IndexTTS 2.5, SGLang-Omni 0.1.8, Whisper turbo, emotion2vec_plus_large |

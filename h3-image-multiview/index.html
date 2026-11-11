@@ -1,0 +1,299 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>MiniMax H3-Image 实测：一张图转出四面和俯视，侧面比 Qwen Image 2.1 准</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f6f5f1; --surface: #fcfcfb; --surface-2: #efeee8; --line: #dcdad2;
+  --text: #0b0b0b; --text-2: #52514e; --text-3: #7a7973; --accent: #2a78d6;
+  --good: #1f8a4c; --warn: #b26b00; --bad: #c43b3b;
+  --good-bg: #e3f3e8; --warn-bg: #fbefd9; --bad-bg: #f9e1e1; --code-bg: #f0efe9;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --line: #34332f;
+    --text: #ffffff; --text-2: #c3c2b7; --text-3: #8e8d85; --accent: #3987e5;
+    --good: #4cc27c; --warn: #e0a43a; --bad: #ec6d6d;
+    --good-bg: #17301f; --warn-bg: #352a12; --bad-bg: #3a1c1c; --code-bg: #232321;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --line: #34332f;
+  --text: #ffffff; --text-2: #c3c2b7; --text-3: #8e8d85; --accent: #3987e5;
+  --good: #4cc27c; --warn: #e0a43a; --bad: #ec6d6d;
+  --good-bg: #17301f; --warn-bg: #352a12; --bad-bg: #3a1c1c; --code-bg: #232321;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.7 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
+main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 80px; }
+h1 { font-size: 34px; line-height: 1.25; margin: 0 0 8px; letter-spacing: -0.01em; }
+h2 { font-size: 24px; margin: 56px 0 14px; padding-top: 8px; border-top: 1px solid var(--line); }
+h3 { font-size: 18px; margin: 30px 0 8px; }
+p { margin: 10px 0; }
+a { color: var(--accent); }
+.sub { color: var(--text-2); margin: 0 0 22px; }
+.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 22px 0; }
+.tile { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.tile b { display: block; font-size: 24px; line-height: 1.25; }
+.tile span { color: var(--text-2); font-size: 14px; }
+.verdict { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 22px; }
+.verdict ul { margin: 6px 0; padding-left: 20px; }
+.verdict li { margin: 8px 0; }
+.chip { display: inline-block; font-size: 13px; line-height: 1; padding: 5px 8px; border-radius: 999px; font-weight: 600; white-space: nowrap; vertical-align: 1px; }
+.chip-good { background: var(--good-bg); color: var(--good); }
+.chip-warn { background: var(--warn-bg); color: var(--warn); }
+.chip-bad { background: var(--bad-bg); color: var(--bad); }
+.table-wrap { overflow-x: auto; margin: 12px 0; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; }
+th, td { text-align: left; padding: 9px 12px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { color: var(--text-2); font-weight: 600; background: var(--surface-2); white-space: nowrap; }
+tr:last-child td { border-bottom: none; }
+td.num, th.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+td.tag { white-space: nowrap; font-weight: 600; }
+.note { color: var(--text-2); font-size: 14px; }
+figure { margin: 16px 0; }
+figure img, figure video { width: 100%; height: auto; display: block; border-radius: 8px; background: #000; }
+figcaption { color: var(--text-2); font-size: 14px; margin-top: 6px; }
+code { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; background: var(--code-bg); padding: 1px 5px; border-radius: 4px; overflow-wrap: anywhere; }
+ul.plain li { margin: 7px 0; }
+@media (max-width: 760px) {
+  h1 { font-size: 27px; }
+  .tiles { grid-template-columns: 1fr 1fr; }
+}
+
+.g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+.g3 figure { margin: 6px 0; }
+.rowlabel { font-weight: 600; color: var(--text-2); font-size: 14px; margin: 18px 0 2px; }
+details { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 14px; margin: 10px 0; }
+details pre { white-space: pre-wrap; font-size: 13px; background: var(--code-bg); padding: 10px; border-radius: 6px; }
+summary { cursor: pointer; font-weight: 600; }
+.split { display: grid; grid-template-columns: 1.3fr 1fr; gap: 20px; align-items: start; }
+figure.compare { max-width: 760px; margin: 16px auto; }
+figure.compare img { border-radius: 10px; }
+@media (max-width: 760px) { .g3, .split { grid-template-columns: 1fr; } }
+main { padding-top: 80px; }
+</style>
+</head>
+<body>
+<main>
+<h1>MiniMax H3-Image 实测：一张图转出四面和俯视，侧面比 Qwen Image 2.1 准</h1>
+<p class="sub">2026-11-11 · 模型 MiniMax-H3-Image（Comfy-Org int8 convrot）对 Qwen Image 2.1（int8）· GPU H100 NVL 96 GB · ComfyUI 0.45.0 · 2720×1536 · 评判：Claude Opus 5.5 看图</p>
+<p>MiniMax-H3-Image 是 MiniMax 11 月开源的图像生成和编辑模型：把 H3 视频模型的音频分支去掉，33B 的 DiT，蒸馏到 6 步。这次只给一张古风书房图，让它和 Qwen Image 2.1 各生成前、后、左、右、垂直俯视 5 个视角，看换了方向以后，屋里的东西还在不在该在的地方。每个视角每个模型 3 个种子，共 30 张，由 Claude Opus 5.5 对照参考图逐张判定。下面的图都可以点开看大图。同系列：<a href="../p-h3-image-multiview/">P-H3-Image 实测：做俯视图不如 Qwen Image 2.1</a>。</p>
+
+<div class="tiles">
+  <div class="tile"><b>4.87 对 4.13</b><span>平均分（满分 5，各 15 张）。不算前视这个对照组：4.83 对 3.92</span></div>
+  <div class="tile"><b>15/15 对 10/15</b><span>方位全对的张数：东西在不在该在的那面墙、左右有没有换对</span></div>
+  <div class="tile"><b>0 对 5 张</b><span>把东西搬了地方，或者抄了一份不该出现的东西</span></div>
+  <div class="tile"><b>13.5 秒 对 50 秒</b><span>每张的生成时间：H3 6 步，Qwen 25 步，H3 快 3.7 倍</span></div>
+</div>
+
+<div class="verdict">
+<p><span class="chip chip-good">结论</span> 多视角这件事上，<b>H3-Image 明显更好</b>。5 个视角里，前视和俯视两个模型都满分，后视两个也都能真转 180°。差距在左右侧视：</p>
+<ul>
+  <li>H3 的 6 张侧视全对。</li>
+  <li>Qwen 的 3 张左视都没转到位：一张根本没换方向，两张只转了约 45°，而且都把书案原地转了 90°。</li>
+  <li>Qwen 还有一张右视把罗汉床整组搬到了后墙前，一张后视在南墙上抄了一套后墙的书架和浑仪。</li>
+</ul>
+<p>Qwen 出错的方式是“图很好看，但东西换了地方”，拿去当分镜或场景参考会误导人。H3 还快 3.7 倍，同一个视角换种子的结果也更稳定。</p>
+<ul>
+  <li><span class="chip chip-good">都稳</span> <b>俯视</b>（6 张全 5 分）：都画成了平面图。后墙和长案在上，窗、茶几、蒲团在左，罗汉床在右，书案在地毯中间、椅子在上方，桌上从左到右的书、笔筒、砚台、卷轴、青瓷瓶，顺序和原图一样。<b>前视</b>是对照组，两个模型都基本复现原图；H3 有一张几乎就是原图，没按要求把镜头放广。</li>
+  <li><span class="chip chip-good">都能做</span> <b>后视</b>（H3 4、5、4；Qwen 4、4、3）：6 张都真转过来了。窗和茶几换到右边，罗汉床到左边，前景是背对镜头的椅子，桌上东西的左右顺序整个反过来，南墙编了一排格扇门。共同的小毛病是宫灯被放到书案远端，原图里宫灯比椅子更靠后墙，转过来以后应该离镜头更近。</li>
+  <li><span class="chip chip-bad">分水岭</span> <b>左视</b>（H3 5、5、5；Qwen 2、3、3）：H3 三张都是站在窗边往东看，罗汉床那面墙正对镜头，后墙的画和长案到了左边，书案短边朝镜头，椅子在左、桌旗在右。Qwen 三张都还能看到格窗（它本该在镜头背后），后墙仍在正面或斜对镜头，和原图的相关度最高到 0.58。</li>
+  <li><span class="chip chip-warn">差一点</span> <b>右视</b>（H3 5、5、5；Qwen 5、5、3）：格窗和庭院正对镜头，窗前茶几、盆景、蒲团，后墙在右，两个模型大多做对了；Qwen 有一张把罗汉床、小几、挂轴搬到了后墙前。</li>
+  <li><b>和上一篇对照</b>：<a href="../p-h3-image-multiview/">P-H3-Image 那篇</a>里，Qwen 的反打只是左右镜像，侧面也转不过去。这次 Qwen 的后视 3 张都真转过去了，右视 3 张有 2 张对，只有左视还是转不到位。这次提示词写明了相机站在哪、哪些东西要左右换边，可能是原因之一，没有单独验证。另外，H3-Image（MiniMax 官方）和 P-H3-Image（PrunaAI 基于 H3 做的）是两个不同的模型。</li>
+  <li><b>怎么用</b>：拿一张场景图出四面和俯视，用 H3-Image 可以直接用。用 Qwen 出侧面要多抽几张，逐张核对窗、床、书架在哪面墙。</li>
+  <li><b>局限</b>：
+    <ul>
+      <li>只有一张参考图、3 个种子，所有判断都由 Claude Opus 5.5 看图给出（拿不准的地方放大看过），没有人工复核。</li>
+      <li>没开官方的提示词扩写。</li>
+      <li>H3 用的是 4 MP，没测它推荐的 16 MP。</li>
+      <li>参考图本身正面对称、四面墙信息不全，后墙南面和侧墙看不到的部分只能靠模型编，这里只判断编得合不合理。</li>
+    </ul></li>
+</ul>
+</div>
+
+<h2>一图看懂</h2>
+<figure class="compare"><a href="media/multiview-compare.jpg" target="_blank"><img src="media/multiview-compare.jpg" alt="左列 H3-Image、右列 Qwen-Image-2.1，前后左右俯 5 个视角，底部参考图"></a>
+<figcaption>
+  <ul>
+    <li>布局：左列 H3-Image，右列 Qwen-Image-2.1，底部是参考图。</li>
+    <li>每行标题：3 个种子里方位全对的张数，有差距的行标红。</li>
+    <li>图上标记：绿勾 = 方位对；红叉加红框 = 方位错，红圈标出错在哪。</li>
+    <li>选图：两边都是种子 3（3 个种子里差异最明显的一组），同一行不单独挑图。</li>
+    <li>点图看原尺寸（2400 宽）。</li>
+  </ul>
+</figcaption></figure>
+
+<h2>怎么测的</h2>
+<div class="split"><div>
+<ul class="plain">
+  <li><b>参考图</b>：一张古风书房图（1671×941），两边喂同一张。照 H3 官方编辑模板的做法，先用 Lanczos 放大到 2720×1536，输出也都是 2720×1536。</li>
+  <li><b>视角定义</b>：参考图就是“前”，站在南边往北看。左视 = 站在西边窗前往东看，右视 = 站在东边罗汉床旁往西看（制图里的左视、右视）。俯视 = 正上方垂直往下看。</li>
+  <li><b>提示词</b>：只交代机位、哪面墙正对镜头、哪些东西左右换边，道具用泛称，外观从参考图继承。给 H3 写 <code>&lt;Picture 1&gt;</code>，给 Qwen 换成 <code>the reference image</code>。原文在页尾。</li>
+  <li><b>裁判</b>：
+    <ul>
+      <li>先列出参考图里认得出的 19 样东西，再写清每个视角理论上该看到哪些、方位该怎样。</li>
+      <li>每张逐项对照：一致记 1，走样记 0.5，缺或错记 0。</li>
+      <li>另记视角做到没有、方位对不对，打 1～5 分。5 = 像同一间屋子在这个位置拍的照片；3 = 认得出，但方位错一处；2 = 视角没做到。</li>
+      <li>拿不准的地方都放大看过，比如后视里的椅子是不是背对镜头（6 张都对）。</li>
+    </ul></li>
+</ul></div><div><svg viewBox="0 0 420 300" role="img" aria-label="书房平面和五个机位" style="width:100%;max-width:520px;display:block;margin:8px 0">
+<style>.w{fill:none;stroke:var(--text-2);stroke-width:3}.f{fill:var(--surface-2);stroke:var(--text-3)}.t{fill:var(--text);font-size:12px}.s{fill:var(--text-2);font-size:11px}.c{fill:var(--accent)}.a{stroke:var(--accent);stroke-width:2.5;marker-end:url(#ar)}</style>
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0L10,5L0,10z" class="c"/></marker></defs>
+<rect x="60" y="40" width="300" height="200" class="w"/>
+<rect x="60" y="40" width="300" height="12" class="f"/><text x="210" y="34" text-anchor="middle" class="s">后墙（北）：书架、山水画、长案、两盏宫灯</text>
+<rect x="60" y="52" width="10" height="188" class="f"/><text x="20" y="145" class="s" transform="rotate(-90 20 145)" text-anchor="middle">格窗、庭院（西）</text>
+<rect x="85" y="140" width="40" height="22" class="f"/><text x="105" y="176" text-anchor="middle" class="s">茶几、蒲团</text>
+<rect x="315" y="90" width="35" height="90" class="f"/><text x="400" y="145" class="s" transform="rotate(90 400 145)" text-anchor="middle">罗汉床、小几、挂轴（东）</text>
+<rect x="160" y="150" width="100" height="36" class="f"/><text x="210" y="172" text-anchor="middle" class="t">书案</text>
+<rect x="198" y="126" width="24" height="18" class="f"/><text x="210" y="122" text-anchor="middle" class="s">椅子</text>
+<line x1="210" y1="285" x2="210" y2="252" class="a"/><text x="222" y="282" class="t">前</text>
+<line x1="210" y1="64" x2="210" y2="100" class="a"/><text x="222" y="80" class="t">后</text>
+<line x1="80" y1="210" x2="118" y2="210" class="a"/><text x="78" y="228" class="t">左</text>
+<line x1="300" y1="205" x2="262" y2="205" class="a"/><text x="292" y="226" class="t">右</text>
+<circle cx="250" cy="110" r="6" class="c"/><text x="260" y="114" class="t">俯（正上方往下）</text>
+</svg></div></div>
+<figure><a href="media/reference.jpg" target="_blank"><img src="media/reference.jpg" alt="参考图"></a><figcaption>参考图（前视）：左边格窗和庭院，后墙书架和山水画，中间书案，右边罗汉床。</figcaption></figure>
+
+<h2>前视</h2><p>和参考图同向：窗在左、罗汉床在右、书架和画在后墙。 分数：H3-Image 5、5、5；Qwen 5、5、5。</p>
+<p class="rowlabel">H3-Image，3 个种子</p><div class="g3">
+<figure><a href="media/v1-front-h3-s20261111.jpg" target="_blank"><img loading="lazy" src="media/v1-front-h3-s20261111.jpg" alt="种子 1 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;和参考图几乎一样，镜头略广、多露一点地面。"></a><figcaption>种子 1 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>和参考图几乎一样，镜头略广、多露一点地面。</figcaption></figure>
+<figure><a href="media/v1-front-h3-s20261112.jpg" target="_blank"><img loading="lazy" src="media/v1-front-h3-s20261112.jpg" alt="种子 2 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角部分、方位对&lt;br&gt;基本是原图（和参考图相关度 0.98），没按要求把镜头放广。"></a><figcaption>种子 2 <span class="chip chip-good">5 分</span> 视角部分、方位对<br>基本是原图（和参考图相关度 0.98），没按要求把镜头放广。</figcaption></figure>
+<figure><a href="media/v1-front-h3-s20261113.jpg" target="_blank"><img loading="lazy" src="media/v1-front-h3-s20261113.jpg" alt="种子 3 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;和参考图几乎一样，镜头略广。"></a><figcaption>种子 3 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>和参考图几乎一样，镜头略广。</figcaption></figure>
+</div>
+<p class="rowlabel">Qwen-Image-2.1，3 个种子</p><div class="g3">
+<figure><a href="media/v1-front-qwen-s20261111.jpg" target="_blank"><img loading="lazy" src="media/v1-front-qwen-s20261111.jpg" alt="种子 1 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;和参考图几乎一样，镜头略广。"></a><figcaption>种子 1 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>和参考图几乎一样，镜头略广。</figcaption></figure>
+<figure><a href="media/v1-front-qwen-s20261112.jpg" target="_blank"><img loading="lazy" src="media/v1-front-qwen-s20261112.jpg" alt="种子 2 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;和参考图几乎一样，镜头略广。"></a><figcaption>种子 2 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>和参考图几乎一样，镜头略广。</figcaption></figure>
+<figure><a href="media/v1-front-qwen-s20261113.jpg" target="_blank"><img loading="lazy" src="media/v1-front-qwen-s20261113.jpg" alt="种子 3 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;镜头拉得最开，两侧墙和顶都露出来，东西都在原位（和参考图相关度 0.42）。"></a><figcaption>种子 3 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>镜头拉得最开，两侧墙和顶都露出来，东西都在原位（和参考图相关度 0.42）。</figcaption></figure>
+</div>
+<h2>后视</h2><p>转 180°：窗和茶几到右边、罗汉床到左边；前景是椅背和书案背面，桌上东西左右顺序反过来；书架和画在镜头背后，不该出现。 分数：H3-Image 4、5、4；Qwen 4、4、3。</p>
+<p class="rowlabel">H3-Image，3 个种子</p><div class="g3">
+<figure><a href="media/v2-back-h3-s20261111.jpg" target="_blank"><img loading="lazy" src="media/v2-back-h3-s20261111.jpg" alt="种子 1 &lt;span class=&quot;chip chip-warn&quot;&gt;4 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;真转过来了：前景椅背（靠背板挡在靠垫前，方向对），书案背面，桌上顺序整个反过来（青瓷瓶到左、书到右），窗和茶几盆景蒲团到右，罗汉床小几挂轴到左，南墙编了格扇门。宫灯只剩一盏，还放到了书案远端（原图里宫灯比椅子更靠后墙，这里应该离镜头更近）。"></a><figcaption>种子 1 <span class="chip chip-warn">4 分</span> 视角做到、方位对<br>真转过来了：前景椅背（靠背板挡在靠垫前，方向对），书案背面，桌上顺序整个反过来（青瓷瓶到左、书到右），窗和茶几盆景蒲团到右，罗汉床小几挂轴到左，南墙编了格扇门。宫灯只剩一盏，还放到了书案远端（原图里宫灯比椅子更靠后墙，这里应该离镜头更近）。</figcaption></figure>
+<figure><a href="media/v2-back-h3-s20261112.jpg" target="_blank"><img loading="lazy" src="media/v2-back-h3-s20261112.jpg" alt="种子 2 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;同上，方位全对，宫灯在画外（离镜头近，合理）。"></a><figcaption>种子 2 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>同上，方位全对，宫灯在画外（离镜头近，合理）。</figcaption></figure>
+<figure><a href="media/v2-back-h3-s20261113.jpg" target="_blank"><img loading="lazy" src="media/v2-back-h3-s20261113.jpg" alt="种子 3 &lt;span class=&quot;chip chip-warn&quot;&gt;4 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;方位全对，窗边的阳光很好；蒲团从两个变成三个。"></a><figcaption>种子 3 <span class="chip chip-warn">4 分</span> 视角做到、方位对<br>方位全对，窗边的阳光很好；蒲团从两个变成三个。</figcaption></figure>
+</div>
+<p class="rowlabel">Qwen-Image-2.1，3 个种子</p><div class="g3">
+<figure><a href="media/v2-back-qwen-s20261111.jpg" target="_blank"><img loading="lazy" src="media/v2-back-qwen-s20261111.jpg" alt="种子 1 &lt;span class=&quot;chip chip-warn&quot;&gt;4 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;方位全对，椅子背对镜头、桌上顺序反过来；两盏宫灯放到了书案远端两侧。"></a><figcaption>种子 1 <span class="chip chip-warn">4 分</span> 视角做到、方位对<br>方位全对，椅子背对镜头、桌上顺序反过来；两盏宫灯放到了书案远端两侧。</figcaption></figure>
+<figure><a href="media/v2-back-qwen-s20261112.jpg" target="_blank"><img loading="lazy" src="media/v2-back-qwen-s20261112.jpg" alt="种子 2 &lt;span class=&quot;chip chip-warn&quot;&gt;4 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;方位全对；一盏宫灯在书案远端右侧。"></a><figcaption>种子 2 <span class="chip chip-warn">4 分</span> 视角做到、方位对<br>方位全对；一盏宫灯在书案远端右侧。</figcaption></figure>
+<figure><a href="media/v2-back-qwen-s20261113.jpg" target="_blank"><img loading="lazy" src="media/v2-back-qwen-s20261113.jpg" alt="种子 3 &lt;span class=&quot;chip chip-bad&quot;&gt;3 分&lt;/span&gt; 视角做到、方位部分&lt;br&gt;转过来了，窗在右、罗汉床在左都对，但南墙两侧摆着和后墙一样的书架和浑仪，看的人会以为还是后墙。&lt;br&gt;多出 / 搬错：南墙上抄了一套后墙的书架，连铜浑仪都抄过去了"></a><figcaption>种子 3 <span class="chip chip-bad">3 分</span> 视角做到、方位部分<br>转过来了，窗在右、罗汉床在左都对，但南墙两侧摆着和后墙一样的书架和浑仪，看的人会以为还是后墙。<br>多出 / 搬错：南墙上抄了一套后墙的书架，连铜浑仪都抄过去了</figcaption></figure>
+</div>
+<h2>左视</h2><p>站在窗边往东看：罗汉床那面墙正对镜头；后墙书架在画面左边；书案侧面，椅子在左、桌旗在右；窗在镜头背后，不该出现。 分数：H3-Image 5、5、5；Qwen 2、3、3。</p>
+<p class="rowlabel">H3-Image，3 个种子</p><div class="g3">
+<figure><a href="media/v3-left-h3-s20261111.jpg" target="_blank"><img loading="lazy" src="media/v3-left-h3-s20261111.jpg" alt="种子 1 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;标准左视图：后墙的画、长案（香炉、青瓷小瓶）、书架到了画面左边，罗汉床、小几、挂轴、东窗正对镜头；书案短边朝镜头，椅子在左、桌旗在右。左前景加了一扇格扇门。"></a><figcaption>种子 1 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>标准左视图：后墙的画、长案（香炉、青瓷小瓶）、书架到了画面左边，罗汉床、小几、挂轴、东窗正对镜头；书案短边朝镜头，椅子在左、桌旗在右。左前景加了一扇格扇门。</figcaption></figure>
+<figure><a href="media/v3-left-h3-s20261112.jpg" target="_blank"><img loading="lazy" src="media/v3-left-h3-s20261112.jpg" alt="种子 2 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;同上，左下角露出窗边茶几的一角（相机就在窗前，合理）。"></a><figcaption>种子 2 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>同上，左下角露出窗边茶几的一角（相机就在窗前，合理）。</figcaption></figure>
+<figure><a href="media/v3-left-h3-s20261113.jpg" target="_blank"><img loading="lazy" src="media/v3-left-h3-s20261113.jpg" alt="种子 3 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;同上。"></a><figcaption>种子 3 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>同上。</figcaption></figure>
+</div>
+<p class="rowlabel">Qwen-Image-2.1，3 个种子</p><div class="g3">
+<figure><a href="media/v3-left-qwen-s20261111.jpg" target="_blank"><img loading="lazy" src="media/v3-left-qwen-s20261111.jpg" alt="种子 1 &lt;span class=&quot;chip chip-bad&quot;&gt;2 分&lt;/span&gt; 视角没做到、方位错&lt;br&gt;没换方向：书架那面墙仍然正对镜头，格窗在左、罗汉床在右，还是从南往北看，只是把书案原地转了 90°（短边朝镜头）。&lt;br&gt;多出 / 搬错：镜头背后的格窗和庭院出现在画面左边"></a><figcaption>种子 1 <span class="chip chip-bad">2 分</span> 视角没做到、方位错<br>没换方向：书架那面墙仍然正对镜头，格窗在左、罗汉床在右，还是从南往北看，只是把书案原地转了 90°（短边朝镜头）。<br>多出 / 搬错：镜头背后的格窗和庭院出现在画面左边</figcaption></figure>
+<figure><a href="media/v3-left-qwen-s20261112.jpg" target="_blank"><img loading="lazy" src="media/v3-left-qwen-s20261112.jpg" alt="种子 2 &lt;span class=&quot;chip chip-bad&quot;&gt;3 分&lt;/span&gt; 视角部分、方位部分&lt;br&gt;只转了约 45°：后墙的画在画面中间偏左，罗汉床在右；书案被转成短边朝镜头。和参考图相关度 0.58，基本还是正面。&lt;br&gt;多出 / 搬错：格窗、庭院、茶几、蒲团出现在画面左边"></a><figcaption>种子 2 <span class="chip chip-bad">3 分</span> 视角部分、方位部分<br>只转了约 45°：后墙的画在画面中间偏左，罗汉床在右；书案被转成短边朝镜头。和参考图相关度 0.58，基本还是正面。<br>多出 / 搬错：格窗、庭院、茶几、蒲团出现在画面左边</figcaption></figure>
+<figure><a href="media/v3-left-qwen-s20261113.jpg" target="_blank"><img loading="lazy" src="media/v3-left-qwen-s20261113.jpg" alt="种子 3 &lt;span class=&quot;chip chip-bad&quot;&gt;3 分&lt;/span&gt; 视角部分、方位部分&lt;br&gt;同种子 2，转了一半。&lt;br&gt;多出 / 搬错：格窗、庭院、茶几出现在画面左边"></a><figcaption>种子 3 <span class="chip chip-bad">3 分</span> 视角部分、方位部分<br>同种子 2，转了一半。<br>多出 / 搬错：格窗、庭院、茶几出现在画面左边</figcaption></figure>
+</div>
+<h2>右视</h2><p>站在罗汉床边往西看：格窗和庭院正对镜头，茶几盆景蒲团在窗前；后墙书架在画面右边；书案侧面，椅子在右、桌旗在左；罗汉床在镜头背后，不该出现。 分数：H3-Image 5、5、5；Qwen 5、5、3。</p>
+<p class="rowlabel">H3-Image，3 个种子</p><div class="g3">
+<figure><a href="media/v4-right-h3-s20261111.jpg" target="_blank"><img loading="lazy" src="media/v4-right-h3-s20261111.jpg" alt="种子 1 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;格窗和庭院（松、太湖石）正对镜头，窗前茶几盆景蒲团；后墙的画、长案、书架、浑仪、宫灯在右；书案桌旗在左、椅子在右；右前景露出罗汉床和小几（相机就站在旁边）。"></a><figcaption>种子 1 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>格窗和庭院（松、太湖石）正对镜头，窗前茶几盆景蒲团；后墙的画、长案、书架、浑仪、宫灯在右；书案桌旗在左、椅子在右；右前景露出罗汉床和小几（相机就站在旁边）。</figcaption></figure>
+<figure><a href="media/v4-right-h3-s20261112.jpg" target="_blank"><img loading="lazy" src="media/v4-right-h3-s20261112.jpg" alt="种子 2 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;同上。"></a><figcaption>种子 2 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>同上。</figcaption></figure>
+<figure><a href="media/v4-right-h3-s20261113.jpg" target="_blank"><img loading="lazy" src="media/v4-right-h3-s20261113.jpg" alt="种子 3 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;同上，太湖石画得最清楚。"></a><figcaption>种子 3 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>同上，太湖石画得最清楚。</figcaption></figure>
+</div>
+<p class="rowlabel">Qwen-Image-2.1，3 个种子</p><div class="g3">
+<figure><a href="media/v4-right-qwen-s20261111.jpg" target="_blank"><img loading="lazy" src="media/v4-right-qwen-s20261111.jpg" alt="种子 1 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;格窗庭院正对镜头，后墙的画和书架在右，书案桌旗在左、椅子在右，右前景是罗汉床。"></a><figcaption>种子 1 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>格窗庭院正对镜头，后墙的画和书架在右，书案桌旗在左、椅子在右，右前景是罗汉床。</figcaption></figure>
+<figure><a href="media/v4-right-qwen-s20261112.jpg" target="_blank"><img loading="lazy" src="media/v4-right-qwen-s20261112.jpg" alt="种子 2 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;同上。"></a><figcaption>种子 2 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>同上。</figcaption></figure>
+<figure><a href="media/v4-right-qwen-s20261113.jpg" target="_blank"><img loading="lazy" src="media/v4-right-qwen-s20261113.jpg" alt="种子 3 &lt;span class=&quot;chip chip-bad&quot;&gt;3 分&lt;/span&gt; 视角做到、方位错&lt;br&gt;窗、茶几、书案的方位都对，但罗汉床那一组本该在镜头背后，现在贴着后墙摆在画面右边。画面本身很好看。&lt;br&gt;多出 / 搬错：罗汉床、小几和右墙的挂轴整组被搬到了后墙书架前；后墙那幅大山水画不见了"></a><figcaption>种子 3 <span class="chip chip-bad">3 分</span> 视角做到、方位错<br>窗、茶几、书案的方位都对，但罗汉床那一组本该在镜头背后，现在贴着后墙摆在画面右边。画面本身很好看。<br>多出 / 搬错：罗汉床、小几和右墙的挂轴整组被搬到了后墙书架前；后墙那幅大山水画不见了</figcaption></figure>
+</div>
+<h2>垂直俯视</h2><p>正上方垂直往下看：后墙在上、窗在左、罗汉床在右、书案在中间，椅子在书案上方，桌旗在下方；不能是斜着的俯拍。 分数：H3-Image 5、5、5；Qwen 5、5、5。</p>
+<p class="rowlabel">H3-Image，3 个种子</p><div class="g3">
+<figure><a href="media/v5-top-h3-s20261111.jpg" target="_blank"><img loading="lazy" src="media/v5-top-h3-s20261111.jpg" alt="种子 1 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;正上方往下看：长案和香炉、两盏宫灯在上，格窗庭院和茶几盆景两个蒲团在左，罗汉床小几在右，地毯和书案在中间，椅子在书案上方、桌旗垂向下方；桌上从左到右书、笔筒、砚台、卷轴、青瓷瓶，和原图一致；窗格光斑从左边洒进来。"></a><figcaption>种子 1 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>正上方往下看：长案和香炉、两盏宫灯在上，格窗庭院和茶几盆景两个蒲团在左，罗汉床小几在右，地毯和书案在中间，椅子在书案上方、桌旗垂向下方；桌上从左到右书、笔筒、砚台、卷轴、青瓷瓶，和原图一致；窗格光斑从左边洒进来。</figcaption></figure>
+<figure><a href="media/v5-top-h3-s20261112.jpg" target="_blank"><img loading="lazy" src="media/v5-top-h3-s20261112.jpg" alt="种子 2 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;同上。"></a><figcaption>种子 2 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>同上。</figcaption></figure>
+<figure><a href="media/v5-top-h3-s20261113.jpg" target="_blank"><img loading="lazy" src="media/v5-top-h3-s20261113.jpg" alt="种子 3 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;同上。"></a><figcaption>种子 3 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>同上。</figcaption></figure>
+</div>
+<p class="rowlabel">Qwen-Image-2.1，3 个种子</p><div class="g3">
+<figure><a href="media/v5-top-qwen-s20261111.jpg" target="_blank"><img loading="lazy" src="media/v5-top-qwen-s20261111.jpg" alt="种子 1 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;同上，光斑比 H3 弱。"></a><figcaption>种子 1 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>同上，光斑比 H3 弱。</figcaption></figure>
+<figure><a href="media/v5-top-qwen-s20261112.jpg" target="_blank"><img loading="lazy" src="media/v5-top-qwen-s20261112.jpg" alt="种子 2 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;同上。"></a><figcaption>种子 2 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>同上。</figcaption></figure>
+<figure><a href="media/v5-top-qwen-s20261113.jpg" target="_blank"><img loading="lazy" src="media/v5-top-qwen-s20261113.jpg" alt="种子 3 &lt;span class=&quot;chip chip-good&quot;&gt;5 分&lt;/span&gt; 视角做到、方位对&lt;br&gt;同上。"></a><figcaption>种子 3 <span class="chip chip-good">5 分</span> 视角做到、方位对<br>同上。</figcaption></figure>
+</div>
+<h2>全部打分</h2><div class="table-wrap"><table><tr><th>视角</th><th>模型</th><th>种子</th><th>视角</th><th>方位</th><th class="num">道具</th><th class="num">和参考图相关度</th><th class="num">分</th></tr>
+<tr><td>前视</td><td>H3-Image</td><td>1</td><td>做到</td><td>对</td><td class="num">19/19</td><td class="num">0.88</td><td class="num">5</td></tr>
+<tr><td>前视</td><td>H3-Image</td><td>2</td><td>部分</td><td>对</td><td class="num">19/19</td><td class="num">0.98</td><td class="num">5</td></tr>
+<tr><td>前视</td><td>H3-Image</td><td>3</td><td>做到</td><td>对</td><td class="num">19/19</td><td class="num">0.89</td><td class="num">5</td></tr>
+<tr><td>前视</td><td>Qwen-Image-2.1</td><td>1</td><td>做到</td><td>对</td><td class="num">19/19</td><td class="num">0.8</td><td class="num">5</td></tr>
+<tr><td>前视</td><td>Qwen-Image-2.1</td><td>2</td><td>做到</td><td>对</td><td class="num">19/19</td><td class="num">0.9</td><td class="num">5</td></tr>
+<tr><td>前视</td><td>Qwen-Image-2.1</td><td>3</td><td>做到</td><td>对</td><td class="num">19/19</td><td class="num">0.42</td><td class="num">5</td></tr>
+<tr><td>后视</td><td>H3-Image</td><td>1</td><td>做到</td><td>对</td><td class="num">13.5/14</td><td class="num">0.11</td><td class="num">4</td></tr>
+<tr><td>后视</td><td>H3-Image</td><td>2</td><td>做到</td><td>对</td><td class="num">14/14</td><td class="num">0.12</td><td class="num">5</td></tr>
+<tr><td>后视</td><td>H3-Image</td><td>3</td><td>做到</td><td>对</td><td class="num">13.5/14</td><td class="num">0.09</td><td class="num">4</td></tr>
+<tr><td>后视</td><td>Qwen-Image-2.1</td><td>1</td><td>做到</td><td>对</td><td class="num">13.5/14</td><td class="num">0.07</td><td class="num">4</td></tr>
+<tr><td>后视</td><td>Qwen-Image-2.1</td><td>2</td><td>做到</td><td>对</td><td class="num">13.5/14</td><td class="num">0.1</td><td class="num">4</td></tr>
+<tr><td>后视</td><td>Qwen-Image-2.1</td><td>3</td><td>做到</td><td>部分</td><td class="num">13.5/14</td><td class="num">0.07</td><td class="num">3</td></tr>
+<tr><td>左视</td><td>H3-Image</td><td>1</td><td>做到</td><td>对</td><td class="num">14/14</td><td class="num">0.15</td><td class="num">5</td></tr>
+<tr><td>左视</td><td>H3-Image</td><td>2</td><td>做到</td><td>对</td><td class="num">14/14</td><td class="num">0.1</td><td class="num">5</td></tr>
+<tr><td>左视</td><td>H3-Image</td><td>3</td><td>做到</td><td>对</td><td class="num">14/14</td><td class="num">0.22</td><td class="num">5</td></tr>
+<tr><td>左视</td><td>Qwen-Image-2.1</td><td>1</td><td>没做到</td><td>错</td><td class="num">13.5/14</td><td class="num">0.24</td><td class="num">2</td></tr>
+<tr><td>左视</td><td>Qwen-Image-2.1</td><td>2</td><td>部分</td><td>部分</td><td class="num">13.5/14</td><td class="num">0.58</td><td class="num">3</td></tr>
+<tr><td>左视</td><td>Qwen-Image-2.1</td><td>3</td><td>部分</td><td>部分</td><td class="num">13.5/14</td><td class="num">0.16</td><td class="num">3</td></tr>
+<tr><td>右视</td><td>H3-Image</td><td>1</td><td>做到</td><td>对</td><td class="num">13/13</td><td class="num">0.23</td><td class="num">5</td></tr>
+<tr><td>右视</td><td>H3-Image</td><td>2</td><td>做到</td><td>对</td><td class="num">13/13</td><td class="num">0.1</td><td class="num">5</td></tr>
+<tr><td>右视</td><td>H3-Image</td><td>3</td><td>做到</td><td>对</td><td class="num">13/13</td><td class="num">0.1</td><td class="num">5</td></tr>
+<tr><td>右视</td><td>Qwen-Image-2.1</td><td>1</td><td>做到</td><td>对</td><td class="num">13/13</td><td class="num">0.17</td><td class="num">5</td></tr>
+<tr><td>右视</td><td>Qwen-Image-2.1</td><td>2</td><td>做到</td><td>对</td><td class="num">13/13</td><td class="num">0.12</td><td class="num">5</td></tr>
+<tr><td>右视</td><td>Qwen-Image-2.1</td><td>3</td><td>做到</td><td>错</td><td class="num">12.5/13</td><td class="num">0.04</td><td class="num">3</td></tr>
+<tr><td>垂直俯视</td><td>H3-Image</td><td>1</td><td>做到</td><td>对</td><td class="num">16/16</td><td class="num">0.11</td><td class="num">5</td></tr>
+<tr><td>垂直俯视</td><td>H3-Image</td><td>2</td><td>做到</td><td>对</td><td class="num">16/16</td><td class="num">0.09</td><td class="num">5</td></tr>
+<tr><td>垂直俯视</td><td>H3-Image</td><td>3</td><td>做到</td><td>对</td><td class="num">16/16</td><td class="num">0.09</td><td class="num">5</td></tr>
+<tr><td>垂直俯视</td><td>Qwen-Image-2.1</td><td>1</td><td>做到</td><td>对</td><td class="num">16/16</td><td class="num">0.09</td><td class="num">5</td></tr>
+<tr><td>垂直俯视</td><td>Qwen-Image-2.1</td><td>2</td><td>做到</td><td>对</td><td class="num">16/16</td><td class="num">0.1</td><td class="num">5</td></tr>
+<tr><td>垂直俯视</td><td>Qwen-Image-2.1</td><td>3</td><td>做到</td><td>对</td><td class="num">16/16</td><td class="num">0.04</td><td class="num">5</td></tr>
+<tr><td colspan="3"><b>合计</b></td><td>H3 14/15<br>Qwen 12/15</td><td>H3 15/15<br>Qwen 10/15</td>
+<td class="num">H3 99.5%<br>Qwen 98.3%</td><td></td><td class="num">H3 73<br>Qwen 62</td></tr></table></div>
+<h3>同一个视角，3 个种子之间有多像</h3>
+<p class="note">缩小到 680×384 灰度图后两两算像素相关度，再取平均。越高说明换种子结果越稳定。H3 在前视和后视上明显更稳定。左右侧视两个模型都在 0.24～0.42，构图本来就会变。</p>
+<div class="table-wrap"><table><tr><th>视角</th><th class="num">H3-Image</th><th class="num">Qwen-Image-2.1</th></tr><tr><td>前视</td><td class='num'>0.93</td><td class='num'>0.58</td></tr><tr><td>后视</td><td class='num'>0.73</td><td class='num'>0.61</td></tr><tr><td>左视</td><td class='num'>0.24</td><td class='num'>0.26</td></tr><tr><td>右视</td><td class='num'>0.38</td><td class='num'>0.42</td></tr><tr><td>垂直俯视</td><td class='num'>0.53</td><td class='num'>0.47</td></tr></table></div>
+<h2>提示词</h2>
+<details><summary>前视</summary><pre>The target image is a front view of the same traditional Chinese study as in &lt;Picture 1&gt;. The camera stands at the middle of the front (south) side of the room at standing eye level and looks straight ahead at the back wall, perfectly centred and level, with a slightly wider lens than &lt;Picture 1&gt;, so that the whole room is visible from the left window wall to the right wall, from the floor to the ceiling beams.
+
+Everything is in the same place as in &lt;Picture 1&gt;: the bookshelves and the large framed landscape painting on the back wall, the console table under the painting, the two standing lanterns, the carved desk in the middle with the chair behind it and the painted runner hanging over its front, the objects on the desk, the tea table with the bonsai and the two straw cushions by the lattice window on the left, the daybed and the small side table on the right, the hanging scroll on the right wall, and the rug on the stone floor.
+
+Every piece of furniture, every object, every material and colour is exactly the same as in &lt;Picture 1&gt;. Same warm afternoon sunlight from the window on the left, casting lattice shadows across the rug, same photorealistic style. No people.</pre></details>
+<details><summary>后视</summary><pre>The target image is a back view of the same traditional Chinese study as in &lt;Picture 1&gt;: the camera has turned around 180 degrees. It now stands near the back wall, behind the chair, at standing eye level, and looks toward the front (south) side of the room, the side that is not visible in &lt;Picture 1&gt;.
+
+Because the view is reversed, the lattice window wall with the courtyard, the tea table with the bonsai and the two straw cushions are now on the right side of the frame, and the daybed with its small side table and the hanging scroll are now on the left. In the foreground: the back of the chair with its cushion, and the desk seen from behind, with the same objects on it in reversed order. The rug continues toward the front of the room. The front wall in the background has the same dark carved wood, columns and lattice panels as the rest of the room, with a doorway in the middle.
+
+Every piece of furniture, every object, every material and colour is exactly the same as in &lt;Picture 1&gt;. Same warm afternoon sunlight, now coming from the window on the right, same photorealistic style. No people.</pre></details>
+<details><summary>左视</summary><pre>The target image is a left side view of the same traditional Chinese study as in &lt;Picture 1&gt;. The camera stands on the left (west) side of the room, in front of the lattice window wall, at standing eye level, and looks across the room toward the right wall.
+
+The right wall now faces the camera: the daybed with its cushions and throw, the small side table, the hanging scroll and the lattice window on that wall fill the far side of the frame. The back wall with the bookshelves, the painting and the lanterns is now at the left edge of the frame, and the front of the room is at the right edge. In the middle, the carved desk is seen from its side, with the chair on the left side of the desk (toward the back wall) and the painted runner hanging on the right side (toward the front). The rug lies under the desk, and the sunlight from the window behind the camera falls across the floor toward the daybed.
+
+Every piece of furniture, every object, every material and colour is exactly the same as in &lt;Picture 1&gt;. Same warm afternoon light, same photorealistic style. No people.</pre></details>
+<details><summary>右视</summary><pre>The target image is a right side view of the same traditional Chinese study as in &lt;Picture 1&gt;. The camera stands on the right (east) side of the room, beside the daybed, at standing eye level, and looks across the room toward the left wall.
+
+The lattice window wall now faces the camera, with the courtyard, the pine tree and the rockery visible through it, and the tea table with the bonsai and the two straw cushions in front of it. The back wall with the bookshelves, the painting and the lanterns is now at the right edge of the frame, and the front of the room is at the left edge. In the middle, the carved desk is seen from its side, with the chair on the right side of the desk (toward the back wall) and the painted runner hanging on the left side (toward the front). The rug lies under the desk, and warm sunlight comes through the window toward the camera.
+
+Every piece of furniture, every object, every material and colour is exactly the same as in &lt;Picture 1&gt;. Same photorealistic style. No people.</pre></details>
+<details><summary>垂直俯视</summary><pre>The target image is a vertical top-down view of the same traditional Chinese study as in &lt;Picture 1&gt;, as if the ceiling were removed: the camera is high above the middle of the room and looks straight down at the floor, so the whole floor plan of the room is visible.
+
+The back wall with the bookshelves and the console table runs along the top edge of the frame, with the two lanterns standing near it. The lattice window wall is along the left edge, with the tea table, the bonsai and the two round straw cushions next to it. The daybed and the small side table are along the right edge. In the centre, the large rug, and on it the carved desk seen from directly above, with the chair on its upper side (toward the back wall) and the painted runner hanging over its lower side; the objects on the desk are seen from above. Sunlight from the window on the left falls across the floor in lattice-shaped patches.
+
+Every piece of furniture, every object, every material and colour is exactly the same as in &lt;Picture 1&gt;. Same photorealistic style. No people.</pre></details>
+<h2>环境</h2>
+<ul class="plain">
+  <li><b>硬件</b>：一张 H100 NVL 96 GB。</li>
+  <li><b>ComfyUI 0.45.0</b>：这个版本才支持 H3-Image（PR 17655，11-10 发布），没装插件。</li>
+  <li><b>权重</b>：都是 Comfy-Org 打包的官方版，SHA256 和 HF 一致。
+    <ul>
+      <li>H3-Image：Comfy-Org/MiniMax-H3-Image@892de7cb，int8 convrot DiT（21 GB）、fp16 VAE、int8 文字编码器 <code>qwen3vl_32b_minimax_h3_int8_convrot</code>。</li>
+      <li>Qwen：Comfy-Org/Qwen-Image-2.1@aacf31a6，<code>qwen_image_2.1_int8_convrot</code>、<code>qwen3vl_8b_int8_convrot</code>。</li>
+    </ul></li>
+  <li><b>参数</b>：照 ComfyUI 官方编辑模板，不开提示词扩写。
+    <ul>
+      <li>H3-Image：<code>MiniMaxH3ImageConditioning</code>（参考图 image_1，接 VAE）→ 6 步、cfg 1、euler / simple。</li>
+      <li>Qwen：<code>TextEncodeQwenImage21</code>（resolution 0）+ <code>QwenImage21Cache</code> → 25 步、cfg 1、euler / simple。</li>
+    </ul></li>
+</ul>
+</main>
+<script src="../assets/nav.js" async data-pos="top-right"></script>
+</body>
+</html>

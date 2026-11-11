@@ -1,0 +1,50 @@
+{
+  "slug": "h3-image-multiview",
+  "title": "MiniMax H3-Image 实测：一张图转出四面和俯视，侧面比 Qwen Image 2.1 准",
+  "titleEn": "MiniMax H3-Image — turns one photo into front, back, side and top views, and gets the sides right where Qwen Image 2.1 doesn't",
+  "date": "2026-11-11",
+  "tags": [
+    "图像编辑",
+    "多视角",
+    "俯视图",
+    "对比"
+  ],
+  "tagsEn": [
+    "Image editing",
+    "Multi-view",
+    "Top-down view",
+    "Comparison"
+  ],
+  "models": [
+    "MiniMax-H3-Image (Comfy-Org int8)",
+    "Qwen Image 2.1 (int8)",
+    "Claude Opus 5.5 (judge)",
+    "ComfyUI 0.45"
+  ],
+  "summary": "MiniMax 11 月开源的图像生成和编辑模型（H3 去掉音频分支，33B DiT，6 步）。只给一张古风书房图，和 Qwen Image 2.1 各生成前、后、左、右、垂直俯视 5 个视角，每个 3 个种子，由 Claude Opus 5.5 对照参考图逐张判定。H3-Image 平均 4.87 分、方位 15/15 全对，Qwen 4.13 分、10/15；俯视和后视两个都行，差距在侧面：Qwen 的左视 3 张都没转到位。H3 每张 13.5 秒，快 3.7 倍。",
+  "summaryEn": "MiniMax's open image generation and editing model (H3 without the audio branch, a 33B DiT in 6 steps). Given a single photo of a classical Chinese study, it and Qwen Image 2.1 each rendered front, back, left, right and straight-down top views, 3 seeds each, judged image by image against the reference by Claude Opus 5.5. H3-Image averaged 4.87/5 with the layout right in 15 of 15; Qwen 4.13/5 and 10 of 15. Both handle the top and back views; the gap is the sides, where none of Qwen's three left views turned far enough. H3 takes 13.5 s per image, 3.7× faster. The page is in Chinese.",
+  "notes": [
+    [
+      "俯视：6 张全对，都画成平面图，桌上东西从左到右的顺序和原图一样。",
+      "Top view: all 6 are proper floor plans, with the objects on the desk in the same left-to-right order as the photo."
+    ],
+    [
+      "后视：6 张都真转了 180°，窗和罗汉床左右互换、椅子背对镜头、桌上东西顺序反过来；Qwen 有一张把后墙的书架和浑仪抄到了身后那面墙。",
+      "Back view: all 6 really turn 180°: the window and the daybed swap sides, the chair faces away and the desk objects reverse order. One Qwen image copies the back wall's bookshelves and armillary sphere onto the wall behind the camera."
+    ],
+    [
+      "左视是分水岭：H3 三张都对；Qwen 一张没换方向，两张只转了约 45°，还把书案原地转了 90°。",
+      "The left view is the divide: H3 gets all three right; Qwen keeps the original direction once and turns only about 45° twice, rotating the desk 90° in place."
+    ],
+    [
+      "右视：H3 三张全对；Qwen 两张对，一张把罗汉床整组搬到了后墙前。",
+      "Right view: H3 gets all three; Qwen gets two, and one moves the whole daybed group to the back wall."
+    ],
+    [
+      "和 P-H3-Image 那篇不同，这次 Qwen 的后视能真转过去；这次提示词写明了相机位置和哪些东西换边，可能是原因之一，没有单独验证。",
+      "Unlike the P-H3-Image post, Qwen's back views really turn this time; the prompts here spell out where the camera stands and what swaps sides, which may be part of why (not tested separately)."
+    ]
+  ],
+  "demo": "index.html",
+  "cover": "cover.jpg"
+}
