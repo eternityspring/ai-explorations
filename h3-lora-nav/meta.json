@@ -1,0 +1,42 @@
+{
+  "slug": "h3-lora-nav",
+  "title": "MiniMax H3 LoRA 导航：62 条按用途分类，14 条附实测结论",
+  "titleEn": "MiniMax H3 LoRA guide — 62 add-ons sorted by use, 14 with my own test results",
+  "date": "2026-11-30",
+  "tags": [
+    "视频生成",
+    "加速 LoRA",
+    "导航"
+  ],
+  "tagsEn": [
+    "Video generation",
+    "Speed-up LoRA",
+    "Directory"
+  ],
+  "models": [
+    "MiniMax-H3 (FL2VA / Ref2VA)",
+    "Pika H3 Flex",
+    "pi-H3",
+    "LightX2V Turbo",
+    "ORB360 LoRA",
+    "H3 Dials"
+  ],
+  "summary": "把 stablediffusiontutorials 平铺的 52 条 H3 LoRA 按加速、运镜、动作、角色、风格、画质分好类，补上原页没收的 Pika H3 Flex、pi-H3、ORB360、H3 Dials 等 10 条。14 条附上我在 RTX 4080 / H100 上的实测结论和耗时，可搜索、可筛选。",
+  "summaryEn": "The 52 H3 LoRAs from a stablediffusiontutorials list, sorted into speed-up, camera, motion, character, style and quality, plus 10 the list missed (Pika H3 Flex, pi-H3, ORB360, H3 Dials and more). 14 entries carry my own results and timings from an RTX 4080 or H100. Searchable and filterable. The page is in Chinese.",
+  "notes": [
+    [
+      "加速先装 Pika H3 Flex：8 秒 720p 一条 328 秒，原版 20 步 1009 秒，快 3.1 倍。",
+      "For speed, start with Pika H3 Flex: 328 s per 8-second 720p clip vs 1009 s for the 20-step base, 3.1× faster."
+    ],
+    [
+      "alibaba-pai Acc 和 PTD 都要 34GB 的未剪枝底模，还比 8 步 Turbo 慢 8～15%，不用换。",
+      "alibaba-pai Acc and PTD both need the 34 GB unpruned base and were 8–15% slower than the 8-step Turbo LoRA: not worth switching."
+    ],
+    [
+      "原页 52 条里有 5 条其实不是 LoRA（适配器、放大器、底模），单独归了一类。",
+      "5 of the original 52 aren't LoRAs at all (adapters, an upscaler, base models) and get their own group."
+    ]
+  ],
+  "demo": "index.html",
+  "cover": "cover.jpg"
+}

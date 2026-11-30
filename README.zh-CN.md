@@ -11,6 +11,7 @@
 <!-- evals:start -->
 | Demo | 模型 |
 |---|---|
+| [MiniMax H3 LoRA 导航：62 条按用途分类，14 条附实测结论](https://eternityspring.github.io/ai-explorations/h3-lora-nav/) | MiniMax-H3 (FL2VA / Ref2VA), Pika H3 Flex, pi-H3, LightX2V Turbo, ORB360 LoRA, H3 Dials |
 | [MiniMax H3-Image 实测：一张图转出四面和俯视，侧面比 Qwen Image 2.1 准](https://eternityspring.github.io/ai-explorations/h3-image-multiview/) | MiniMax-H3-Image (Comfy-Org int8), Qwen Image 2.1 (int8), Claude Opus 5.5 (judge), ComfyUI 0.45 |
 | [P-H3-Image 实测：做俯视图不如 Qwen Image 2.1](https://eternityspring.github.io/ai-explorations/p-h3-image-multiview/) | P-H3-Image (int8, ComfyUI), P-H3-Image LoRA on MiniMax-H3 FL2VA (pruned int8), Qwen Image 2.1 (int8), Qwen3.8-27B (judge), ComfyUI 0.44 |
 | [Pika H3 Flex 实测：6 步快 3 倍，黏土风格会跑偏](https://eternityspring.github.io/ai-explorations/pika-h3-flex/) | Pika H3 Flex FL2VA LoRA (Comfy-Org bf16), MiniMax-H3 FL2VA (pruned int8), ComfyUI 0.39, mlx-whisper large-v3-turbo |

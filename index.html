@@ -20,7 +20,7 @@
 <meta property="og:title" content="AI Explorations · AI 探索笔记">
 <meta property="og:description" content="Hands-on tests and interactive demos of AI models. 一些 AI 模型的实测和可以直接上手玩的 demo。">
 <meta property="og:url" content="https://eternityspring.github.io/ai-explorations/">
-<meta property="og:image" content="https://eternityspring.github.io/ai-explorations/h3-image-multiview/cover.jpg">
+<meta property="og:image" content="https://eternityspring.github.io/ai-explorations/h3-lora-nav/cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root { --bg:#f6f3ee; --card:#fffdf9; --ink:#1d1b18; --muted:#78716a; --line:#e4ddd2; --chip:#efe9df; --accent:#d6402a; --accent-ink:#fff; }
@@ -94,12 +94,13 @@ footer a { color:inherit; }
   </header>
   <nav class="filters" aria-label="Filter">
     <button type="button" aria-pressed="true" data-tag=""><span class="zh ">全部</span><span class="en " lang="en">All</span></button>
+    <button type="button" aria-pressed="false" data-tag="视频生成"><span class="zh ">视频生成</span><span class="en " lang="en">Video generation</span></button>
+    <button type="button" aria-pressed="false" data-tag="加速 LoRA"><span class="zh ">加速 LoRA</span><span class="en " lang="en">Speed-up LoRA</span></button>
+    <button type="button" aria-pressed="false" data-tag="导航"><span class="zh ">导航</span><span class="en " lang="en">Directory</span></button>
     <button type="button" aria-pressed="false" data-tag="图像编辑"><span class="zh ">图像编辑</span><span class="en " lang="en">Image editing</span></button>
     <button type="button" aria-pressed="false" data-tag="多视角"><span class="zh ">多视角</span><span class="en " lang="en">Multi-view</span></button>
     <button type="button" aria-pressed="false" data-tag="俯视图"><span class="zh ">俯视图</span><span class="en " lang="en">Top-down view</span></button>
     <button type="button" aria-pressed="false" data-tag="对比"><span class="zh ">对比</span><span class="en " lang="en">Comparison</span></button>
-    <button type="button" aria-pressed="false" data-tag="视频生成"><span class="zh ">视频生成</span><span class="en " lang="en">Video generation</span></button>
-    <button type="button" aria-pressed="false" data-tag="加速 LoRA"><span class="zh ">加速 LoRA</span><span class="en " lang="en">Speed-up LoRA</span></button>
     <button type="button" aria-pressed="false" data-tag="有声视频"><span class="zh ">有声视频</span><span class="en " lang="en">Video with audio</span></button>
     <button type="button" aria-pressed="false" data-tag="语音合成"><span class="zh ">语音合成</span><span class="en " lang="en">Speech synthesis</span></button>
     <button type="button" aria-pressed="false" data-tag="TTS 对比"><span class="zh ">TTS 对比</span><span class="en " lang="en">TTS comparison</span></button>
@@ -111,6 +112,21 @@ footer a { color:inherit; }
     <button type="button" aria-pressed="false" data-tag="人物一致性"><span class="zh ">人物一致性</span><span class="en " lang="en">Character consistency</span></button>
   </nav>
   <section class="grid">
+  <article class="card" data-tags="视频生成|加速 LoRA|导航">
+    <a class="cover" href="h3-lora-nav/index.html" data-demo aria-label="MiniMax H3 LoRA guide — 62 add-ons sorted by use, 14 with my own test results">
+      <img src="h3-lora-nav/cover.jpg" alt="" loading="lazy">
+      
+      <span class="play"><span class="zh ">打开 demo</span><span class="en " lang="en">Open demo</span></span>
+    </a>
+    <div class="body">
+      <p class="meta"><time datetime="2026-11-30">2026-11-30</time><span class="tag"><span class="zh ">视频生成</span><span class="en " lang="en">Video generation</span></span><span class="tag"><span class="zh ">加速 LoRA</span><span class="en " lang="en">Speed-up LoRA</span></span><span class="tag"><span class="zh ">导航</span><span class="en " lang="en">Directory</span></span></p>
+      <h2><span class="zh ">MiniMax H3 LoRA 导航：62 条按用途分类，14 条附实测结论</span><span class="en " lang="en">MiniMax H3 LoRA guide — 62 add-ons sorted by use, 14 with my own test results</span></h2>
+      <p class="zh sum">把 stablediffusiontutorials 平铺的 52 条 H3 LoRA 按加速、运镜、动作、角色、风格、画质分好类，补上原页没收的 Pika H3 Flex、pi-H3、ORB360、H3 Dials 等 10 条。14 条附上我在 RTX 4080 / H100 上的实测结论和耗时，可搜索、可筛选。</p><p class="en sum" lang="en">The 52 H3 LoRAs from a stablediffusiontutorials list, sorted into speed-up, camera, motion, character, style and quality, plus 10 the list missed (Pika H3 Flex, pi-H3, ORB360, H3 Dials and more). 14 entries carry my own results and timings from an RTX 4080 or H100. Searchable and filterable. The page is in Chinese.</p>
+      <p class="models"><code>MiniMax-H3 (FL2VA / Ref2VA)</code><code>Pika H3 Flex</code><code>pi-H3</code><code>LightX2V Turbo</code><code>ORB360 LoRA</code><code>H3 Dials</code></p>
+      <details><summary><span class="zh ">要点</span><span class="en " lang="en">Notes</span></summary><ul><li><span class="zh ">加速先装 Pika H3 Flex：8 秒 720p 一条 328 秒，原版 20 步 1009 秒，快 3.1 倍。</span><span class="en " lang="en">For speed, start with Pika H3 Flex: 328 s per 8-second 720p clip vs 1009 s for the 20-step base, 3.1× faster.</span></li><li><span class="zh ">alibaba-pai Acc 和 PTD 都要 34GB 的未剪枝底模，还比 8 步 Turbo 慢 8～15%，不用换。</span><span class="en " lang="en">alibaba-pai Acc and PTD both need the 34 GB unpruned base and were 8–15% slower than the 8-step Turbo LoRA: not worth switching.</span></li><li><span class="zh ">原页 52 条里有 5 条其实不是 LoRA（适配器、放大器、底模），单独归了一类。</span><span class="en " lang="en">5 of the original 52 aren't LoRAs at all (adapters, an upscaler, base models) and get their own group.</span></li></ul></details>
+      <p class="links"><a class="btn primary" href="h3-lora-nav/index.html" data-demo><span class="zh ">打开 demo</span><span class="en " lang="en">Open demo</span> ↗</a></p>
+    </div>
+  </article>
   <article class="card" data-tags="图像编辑|多视角|俯视图|对比">
     <a class="cover" href="h3-image-multiview/index.html" data-demo aria-label="MiniMax H3-Image — turns one photo into front, back, side and top views, and gets the sides right where Qwen Image 2.1 doesn't">
       <img src="h3-image-multiview/cover.jpg" alt="" loading="lazy">
@@ -217,7 +233,7 @@ footer a { color:inherit; }
     </div>
   </article>
   </section>
-  <footer><span class="zh ">共 7 个 demo</span><span class="en " lang="en">7 demos</span> · <a href="https://github.com/eternityspring/ai-explorations">GitHub</a></footer>
+  <footer><span class="zh ">共 8 个 demo</span><span class="en " lang="en">8 demos</span> · <a href="https://github.com/eternityspring/ai-explorations">GitHub</a></footer>
 </main>
 <script>
 // 语言切换：记住选择、地址栏改成 ?lang=…；点进 demo 的链接带上当前语言
