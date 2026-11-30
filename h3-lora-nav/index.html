@@ -148,15 +148,15 @@ html[data-lang="zh"] .tone { font-family: inherit; letter-spacing: 0; }
 .sec-head h2 { font: 750 26px/1.15 var(--display); letter-spacing: -0.02em; margin: 0; }
 .sec-count { font: 500 13px/1 var(--mono); color: var(--text-3); }
 .sec-intro { grid-column: 2 / 4; margin: 4px 0 0; font-size: 14px; color: var(--text-3); max-width: 760px; }
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; align-items: start; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 10px; align-items: stretch; }
 .card {
   background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
   padding: 14px 16px 12px; display: flex; flex-direction: column; gap: 6px;
-  box-shadow: 0 1px 2px rgba(20,20,15,.03);
+  box-shadow: 0 1px 2px rgba(20,20,15,.03); position: relative;
   transition: border-color .2s, box-shadow .2s, transform .2s;
 }
 .card:hover { border-color: var(--line-2); box-shadow: var(--shadow); transform: translateY(-1px); }
-.card.open { border-color: color-mix(in srgb, var(--tone) 40%, transparent); }
+.card.open { border-color: color-mix(in srgb, var(--tone) 40%, transparent); z-index: 6; transform: none; }
 .card.flash { animation: flash 1.8s ease-out; }
 @keyframes flash { 0%, 35% { box-shadow: 0 0 0 2px var(--red), 0 0 0 6px rgba(225,37,27,.12); } 100% { box-shadow: 0 1px 2px rgba(20,20,15,.03); } }
 .card-top { display: flex; align-items: center; gap: 8px; min-height: 18px; }
@@ -182,7 +182,8 @@ html[data-lang="zh"] .tone { font-family: inherit; letter-spacing: 0; }
 .toggle .caret svg { width: 10px; height: 10px; }
 .toggle:hover .caret, .toggle:hover .tone { background: color-mix(in srgb, var(--tone) 22%, transparent); }
 .card.open .toggle .caret { transform: rotate(180deg); }
-.mine { display: none; margin-top: 2px; padding: 14px 14px 12px; border-radius: 10px; background: color-mix(in srgb, var(--tone) 7%, #fff); border: 1px solid color-mix(in srgb, var(--tone) 20%, transparent); font-size: 13.5px; }
+.mine { display: none; position: absolute; top: calc(100% + 6px); left: -1px; right: -1px; padding: 14px 16px 12px; border-radius: 12px; background: color-mix(in srgb, var(--tone) 5%, #fff); border: 1px solid color-mix(in srgb, var(--tone) 30%, transparent); box-shadow: 0 16px 40px rgba(20,20,15,.16), 0 2px 6px rgba(20,20,15,.06); font-size: 13.5px; }
+.mine::before { content: ""; position: absolute; top: -7px; right: 22px; width: 12px; height: 12px; background: inherit; border-left: inherit; border-top: inherit; transform: rotate(45deg); border-radius: 2px 0 0 0; }
 .card.open .mine { display: block; animation: reveal .2s ease-out; }
 @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
 .mine-head { font-weight: 650; color: color-mix(in srgb, var(--tone) 75%, #000); margin-bottom: 6px; }
@@ -454,7 +455,7 @@ function scrollToList() {
 
 function jumpTo(id) {
   state.cat = 'all'; state.q = ''; state.mine = false; $('#q').value = '';
-  state.open.add(id);
+  state.open.clear(); state.open.add(id);
   render();
   const el = document.getElementById(id); if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -475,12 +476,24 @@ $('#tabs').addEventListener('click', (e) => {
 });
 $('#list').addEventListener('click', (e) => {
   const b = e.target.closest('[data-toggle]'); if (!b) return;
-  const id = b.dataset.toggle, card = document.getElementById(id);
+  const id = b.dataset.toggle;
   const open = !state.open.has(id);
+  closeAll();
+  if (open) setOpen(id, true);
+});
+// 结论浮层同一时间只开一个，点卡片以外的地方收起
+function setOpen(id, open) {
+  const card = document.getElementById(id); if (!card) return;
   open ? state.open.add(id) : state.open.delete(id);
   card.classList.toggle('open', open);
-  b.setAttribute('aria-expanded', open);
+  card.querySelector('[data-toggle]')?.setAttribute('aria-expanded', open);
+}
+function closeAll() { [...state.open].forEach((id) => setOpen(id, false)); state.open.clear(); }
+document.addEventListener('click', (e) => {
+  if (!state.open.size || e.target.closest('.card.open, [data-jump]')) return;
+  closeAll();
 });
+document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
 $('#q').addEventListener('input', (e) => { state.q = e.target.value.trim(); render(); });
 $('#onlyMine').addEventListener('click', () => { state.mine = !state.mine; render(); });
 
