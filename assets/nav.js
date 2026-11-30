@@ -58,7 +58,7 @@
     .menu button:hover, .menu button:focus-visible { background:rgba(255,255,255,.12); }
     .menu button small { opacity:.55; font-size:11px; margin-left:8px; }
     .menu button svg { opacity:0; }
-    .menu button[aria-checked="true"] svg { opacity:1; color:#c8f53c; }
+    .menu button[aria-checked="true"] svg { opacity:1; color:#ff6a4d; }
     @media (max-width: 640px) { a { padding:8px; } span { display:none; } .lang .code { display:none; } }
     @media print { nav { display:none; } }
   </style>
