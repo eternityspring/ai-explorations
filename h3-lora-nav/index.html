@@ -84,7 +84,7 @@ a.jump:hover { border-bottom-style: solid; }
 .lang button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
 
 /* 卡片 */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: start; }
 .card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, box-shadow .15s, transform .15s; }
 .card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: var(--shadow); transform: translateY(-1px); }
 .card.tested { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
@@ -103,7 +103,7 @@ a.jump:hover { border-bottom-style: solid; }
 .params { font-size: 13px; margin: 0; }
 .params b { font-weight: 600; color: var(--text-2); margin-right: 4px; }
 .warn { font-size: 13px; color: var(--warn); margin: 0; }
-.actions { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; gap: 6px; }
+.actions { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
 .btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; line-height: 1; padding: 7px 11px; border-radius: 7px; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--surface); transition: border-color .15s, color .15s, background .15s; }
 .btn:hover { border-color: var(--accent); color: var(--accent); }
 .btn.primary { background: var(--accent-bg); border-color: transparent; color: var(--accent); }
@@ -112,11 +112,17 @@ a.jump:hover { border-bottom-style: solid; }
 .btn .arr { opacity: .7; }
 .nolink { font-size: 12.5px; color: var(--text-3); }
 
-.mine { margin-top: 4px; padding: 10px 12px; border-radius: 8px; background: var(--good-bg); font-size: 13.5px; }
+.mine { display: none; margin-top: 4px; padding: 10px 12px; border-radius: 8px; background: var(--good-bg); font-size: 13.5px; }
 .mine.neg { background: var(--bad-bg); }
 .mine.mix { background: var(--warn-bg); }
 .mine.used { background: var(--surface-2); }
-.mine-head { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-weight: 600; margin-bottom: 2px; }
+.card.open .mine { display: block; animation: reveal .18s ease-out; }
+@keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
+.mine-head { font-weight: 600; margin-bottom: 2px; }
+.mine-toggle { margin-left: auto; border: 0; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px; transition: filter .15s, box-shadow .15s; }
+.mine-toggle:hover { filter: brightness(1.08); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
+.mine-toggle .caret { display: inline-block; font-size: 10px; transition: transform .18s; }
+.card.open .mine-toggle .caret { transform: rotate(180deg); }
 .chip { font-size: 12px; line-height: 1; padding: 4px 7px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
 .chip-good { background: var(--good); color: #fff; }
 .chip-bad { background: var(--bad); color: #fff; }
@@ -229,7 +235,7 @@ const nPage = items.filter((x) => x.n).length;
 const nExtra = items.filter((x) => !x.n).length;
 const count = (cat) => items.filter((x) => x.cat === cat).length;
 
-const state = { cat: 'all', q: '', mine: false };
+const state = { cat: 'all', q: '', mine: false, open: new Set() };
 
 const ICON_HF = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#FFD21E"/><circle cx="5.6" cy="6.8" r="1" fill="#3a3b45"/><circle cx="10.4" cy="6.8" r="1" fill="#3a3b45"/><path d="M5 9.6c.8 1.4 1.8 2 3 2s2.2-.6 3-2" stroke="#3a3b45" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>';
 const ICON_GH = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
@@ -275,11 +281,11 @@ function chipHtml() {
 
 const TONE_CLS = { good: ['', 'chip-good'], mix: ['mix', 'chip-mix'], bad: ['neg', 'chip-bad'], used: ['used', 'chip-used'] };
 function mineHtml(m) {
-  const [cls, chip] = TONE_CLS[m.tone] || TONE_CLS.used;
+  const [cls] = TONE_CLS[m.tone] || TONE_CLS.used;
   const links = (m.links || []).map((l) => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${ICON_PLAY}${esc(L(l, 'label'))}<span class="arr">↗</span></a>`).join('');
   const where = L(m, 'where');
   return `<div class="mine ${cls}">
-    <div class="mine-head"><span class="chip ${chip}">${T().tones[m.tone] || T().tones.used}</span>${esc(L(m, 'verdict'))}</div>
+    <div class="mine-head">${esc(L(m, 'verdict'))}</div>
     ${Ls(m, 'points').map((p) => `<p>${esc(p)}</p>`).join('')}
     ${m.date ? `<p class="when">${esc(m.date)}${where ? ' · ' + esc(where) : ''}</p>` : ''}
     ${links ? `<div class="links">${links}</div>` : ''}
@@ -293,14 +299,20 @@ function cardHtml(x) {
   const tags = [];
   if (x.modes) tags.push(`<span class="tag">${esc(L(x, 'modes'))}</span>`);
   const params = L(x, 'params'), warn = L(x, 'warn');
-  return `<article class="card${x.mine ? ' tested' : ''}" id="${esc(x.id)}">
+  const open = x.mine && state.open.has(x.id);
+  let toggle = '';
+  if (x.mine) {
+    const chip = (TONE_CLS[x.mine.tone] || TONE_CLS.used)[1];
+    toggle = `<button class="mine-toggle chip ${chip}" data-toggle="${esc(x.id)}" aria-expanded="${open}" title="${esc(L(x.mine, 'verdict'))}">${t.tones[x.mine.tone] || t.tones.used}<span class="caret">▾</span></button>`;
+  }
+  return `<article class="card${x.mine ? ' tested' : ''}${open ? ' open' : ''}" id="${esc(x.id)}">
     <h3 class="card-name">${name}</h3>
     <p class="desc">${esc(L(x, 'desc'))}</p>
     ${params ? `<p class="params"><b>${t.params}</b>${esc(params)}</p>` : ''}
     ${warn ? `<p class="warn">⚠ ${esc(warn)}</p>` : ''}
     ${tags.length ? `<div class="meta">${tags.join('')}</div>` : ''}
+    <div class="actions">${x.url ? hostBtn(x.url) : `<span class="nolink">${t.nolink}</span>`}${toggle}</div>
     ${x.mine ? mineHtml(x.mine) : ''}
-    <div class="actions">${x.url ? hostBtn(x.url) : `<span class="nolink">${t.nolink}</span>`}</div>
   </article>`;
 }
 
@@ -346,6 +358,14 @@ $('#chips').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   state.cat = b.dataset.cat; render();
 });
+$('#list').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-toggle]'); if (!b) return;
+  const id = b.dataset.toggle, card = document.getElementById(id);
+  const open = !state.open.has(id);
+  open ? state.open.add(id) : state.open.delete(id);
+  card.classList.toggle('open', open);
+  b.setAttribute('aria-expanded', open);
+});
 $('#q').addEventListener('input', (e) => { state.q = e.target.value.trim(); render(); });
 $('#onlyMine').addEventListener('click', () => { state.mine = !state.mine; render(); });
 
@@ -355,6 +375,7 @@ $('#picks').addEventListener('click', (e) => {
   e.preventDefault();
   const id = a.getAttribute('href').slice(1);
   state.cat = 'all'; state.q = ''; state.mine = false; $('#q').value = '';
+  state.open.add(id);
   render();
   const el = document.getElementById(id); if (!el) return;
   el.scrollIntoView({ behavior: 'smooth', block: 'center' });
@@ -372,6 +393,7 @@ document.querySelectorAll('[data-set-lang]').forEach((b) => b.addEventListener('
 }));
 
 renderStatic();
+if (location.hash) state.open.add(location.hash.slice(1));
 render();
 if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); } }
 </script>
