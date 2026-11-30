@@ -21,8 +21,8 @@
     "ORB360 LoRA",
     "H3 Dials"
   ],
-  "summary": "把 stablediffusiontutorials 平铺的 52 条 H3 LoRA 按加速、运镜、动作、角色、风格、画质分好类，补上原页没收的 Pika H3 Flex、pi-H3、ORB360、H3 Dials 等 10 条。14 条附上我在 RTX 4080 / H100 上的实测结论和耗时，可搜索、可筛选，中英双语。",
-  "summaryEn": "The 52 H3 LoRAs from a stablediffusiontutorials list, sorted into speed-up, camera, motion, character, style and quality, plus 10 the list missed (Pika H3 Flex, pi-H3, ORB360, H3 Dials and more). 14 entries carry my own results and timings from an RTX 4080 or H100. Searchable and filterable. Chinese and English.",
+  "summary": "62 条 MiniMax H3 LoRA 和相关附加件，按加速、运镜、动作、角色、风格、画质分好类，含 Pika H3 Flex、pi-H3、ORB360、H3 Dials 等。14 条附上我在 RTX 4080 / H100 上的实测结论和耗时，可搜索、可筛选，中英双语。",
+  "summaryEn": "62 MiniMax H3 LoRAs and related add-ons sorted into speed-up, camera, motion, character, style and quality, including Pika H3 Flex, pi-H3, ORB360 and H3 Dials. 14 entries carry my own results and timings from an RTX 4080 or H100. Searchable and filterable, in Chinese and English.",
   "notes": [
     [
       "加速先装 Pika H3 Flex：8 秒 720p 一条 328 秒，原版 20 步 1009 秒，快 3.1 倍。",
@@ -33,8 +33,8 @@
       "alibaba-pai Acc and PTD both need the 34 GB unpruned base and were 8–15% slower than the 8-step Turbo LoRA: not worth switching."
     ],
     [
-      "原页 52 条里有 5 条其实不是 LoRA（适配器、放大器、底模），单独归了一类。",
-      "5 of the original 52 aren't LoRAs at all (adapters, an upscaler, base models) and get their own group."
+      "有 7 条常被当成 LoRA，其实是适配器、放大器、编码器或底模，单独归了一类。",
+      "7 entries often filed as LoRAs are really adapters, upscalers, encoders or base models, and get their own group."
     ]
   ],
   "demo": "index.html",
