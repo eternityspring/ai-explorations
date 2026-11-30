@@ -1,10 +1,11 @@
 <!doctype html>
-<html lang="zh-CN" data-lang="zh">
+<html lang="zh-CN" data-lang="zh" data-aie-i18n>
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
 <title>MiniMax H3 LoRA 导航</title>
-<meta name="description" content="MiniMax H3 LoRA guide: add-ons sorted by use (speed-up, camera, motion, character, style, quality), with hands-on test results. MiniMax H3 的 LoRA 按用途分类，附实测结论。">
+<meta name="description" content="MiniMax H3 LoRA guide: 62 add-ons sorted by use, 14 field-tested on an RTX 4080 / H100. MiniMax H3 LoRA 实测导航。">
 <script>
 // 语言规则和 AI 探索笔记首页一致：网址参数 ?lang= > 切换过的选择（localStorage aie-lang）> 浏览器语言
 (() => {
@@ -18,155 +19,244 @@
 </script>
 <style>
 :root {
-  color-scheme: light;
-  --bg: #f6f5f1; --surface: #fcfcfb; --surface-2: #efeee8; --line: #dcdad2;
-  --text: #0b0b0b; --text-2: #52514e; --text-3: #7a7973; --accent: #2a78d6;
-  --accent-bg: #e6effa;
-  --good: #1f8a4c; --warn: #b26b00; --bad: #c43b3b;
-  --good-bg: #e3f3e8; --warn-bg: #fbefd9; --bad-bg: #f9e1e1; --code-bg: #f0efe9;
-  --shadow: 0 6px 18px rgba(20, 18, 12, .08);
-}
-@media (prefers-color-scheme: dark) {
-  :root {
-    color-scheme: dark;
-    --bg: #121211; --surface: #1a1a19; --surface-2: #232321; --line: #34332f;
-    --text: #ffffff; --text-2: #c3c2b7; --text-3: #8e8d85; --accent: #5a9cec;
-    --accent-bg: #1b2a3d;
-    --good: #4cc27c; --warn: #e0a43a; --bad: #ec6d6d;
-    --good-bg: #17301f; --warn-bg: #352a12; --bad-bg: #3a1c1c; --code-bg: #232321;
-    --shadow: 0 6px 18px rgba(0, 0, 0, .35);
-  }
+  --bg: #0b0b0d;
+  --bg-2: #111114;
+  --card: #141417;
+  --card-2: #1a1a1e;
+  --line: rgba(255, 255, 255, .08);
+  --line-2: rgba(255, 255, 255, .14);
+  --text: #f4f4f1;
+  --text-2: #b4b4ae;
+  --text-3: #74746f;
+  --signal: #c8f53c;            /* 唯一强调色：荧光绿 */
+  --signal-ink: #0b0b0d;
+  --good: #c8f53c;
+  --mix: #ffb547;
+  --bad: #ff6b5b;
+  --used: #9c9ca4;
+  --radius: 14px;
+  --mono: "SF Mono", "JetBrains Mono", ui-monospace, Menlo, Consolas, monospace;
+  --display: "SF Pro Display", -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; }
-html { -webkit-text-size-adjust: 100%; scroll-padding-top: 120px; scroll-behavior: smooth; }
-body { margin: 0; background: var(--bg); color: var(--text); font: 15px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif; }
-html[data-lang="en"] body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Helvetica Neue", Arial, sans-serif; }
-main { max-width: 1120px; margin: 0 auto; padding: 32px 16px 80px; }
-h1 { font-size: 32px; line-height: 1.25; margin: 0 0 8px; letter-spacing: -0.01em; }
-h2 { font-size: 21px; margin: 44px 0 4px; display: flex; align-items: baseline; gap: 10px; }
-h2 small { font-size: 14px; color: var(--text-3); font-weight: 400; }
-.cat-intro { color: var(--text-2); margin: 0 0 14px; font-size: 14px; }
-a { color: var(--accent); text-underline-offset: 2px; }
-a:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-.sub { color: var(--text-2); margin: 0 0 20px; max-width: 780px; }
+html { -webkit-text-size-adjust: 100%; scroll-padding-top: 132px; scroll-behavior: smooth; background: var(--bg); }
+body {
+  margin: 0; color: var(--text);
+  font: 15px/1.65 -apple-system, BlinkMacSystemFont, "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background:
+    radial-gradient(900px 520px at 12% -8%, rgba(200, 245, 60, .10), transparent 62%),
+    radial-gradient(700px 420px at 100% 0%, rgba(120, 140, 255, .07), transparent 60%),
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+body::before {   /* 极淡的方格底纹，实验记录本的感觉 */
+  content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  background-image: linear-gradient(rgba(255,255,255,.025) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.025) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: linear-gradient(to bottom, #000 0, #000 700px, transparent 1200px);
+}
+main { position: relative; z-index: 1; max-width: 1200px; margin: 0 auto; padding: 56px 28px 96px; }
+a { color: inherit; }
+a:focus-visible, button:focus-visible, input:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+.mono { font-family: var(--mono); }
 
-/* 数字块 = 筛选按钮 */
-.tiles { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; margin: 20px 0; }
-.tile { font: inherit; text-align: left; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 16px; cursor: pointer; position: relative; transition: border-color .15s, box-shadow .15s, transform .15s; }
-.tile b { display: block; font-size: 26px; line-height: 1.2; font-variant-numeric: tabular-nums; }
-.tile span { color: var(--text-2); font-size: 13px; }
-.tile::after { content: "→"; position: absolute; right: 14px; top: 12px; color: var(--text-3); transition: transform .15s, color .15s; }
-.tile:hover { border-color: var(--accent); box-shadow: var(--shadow); transform: translateY(-1px); }
-.tile:hover::after { color: var(--accent); transform: translateX(3px); }
-.tile[aria-pressed="true"] { border-color: var(--accent); background: var(--accent-bg); }
-.tile[aria-pressed="true"]::after { content: "✓"; color: var(--accent); }
+/* ── Hero ───────────────────────────── */
+.eyebrow { display: flex; align-items: center; gap: 10px; font: 600 12px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-3); margin: 0 0 22px; }
+.eyebrow .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--signal); box-shadow: 0 0 0 4px rgba(200,245,60,.15), 0 0 18px rgba(200,245,60,.6); }
+.eyebrow b { color: var(--text-2); font-weight: 600; }
+.hero { display: grid; grid-template-columns: 1.15fr 1fr; gap: 48px; align-items: end; }
+h1 { font: 800 76px/0.98 var(--display); letter-spacing: -0.035em; margin: 0; }
+h1 .l2 { display: block; }
+h1 em { font-style: normal; color: var(--signal); }
+html[data-lang="zh"] h1 { letter-spacing: -0.02em; }
+.lede { font-size: 17px; line-height: 1.7; color: var(--text-2); margin: 0 0 6px; max-width: 520px; }
+.lede b { color: var(--text); font-weight: 600; }
+.byline { font: 500 12.5px/1.6 var(--mono); color: var(--text-3); margin-top: 16px; }
+.byline a { color: var(--text-2); text-decoration: none; border-bottom: 1px solid var(--line-2); }
+.byline a:hover { color: var(--signal); border-color: var(--signal); }
 
-.verdict { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 16px 22px; margin: 20px 0; }
-.verdict h3 { margin: 0 0 6px; font-size: 16px; }
-.verdict ul { margin: 0; padding-left: 20px; }
-.verdict li { margin: 6px 0; }
-a.jump { font-weight: 600; text-decoration: none; border-bottom: 1px dashed currentColor; }
-a.jump::after { content: " ↓"; font-size: .85em; }
-a.jump:hover { border-bottom-style: solid; }
+/* 数字：点了筛选 */
+.stats { display: grid; grid-template-columns: repeat(4, 1fr); margin: 44px 0 0; border-top: 1px solid var(--line); border-bottom: 1px solid var(--line); }
+.stat { all: unset; cursor: pointer; padding: 20px 22px 18px; position: relative; transition: background .2s; }
+.stat + .stat { border-left: 1px solid var(--line); }
+.stat b { display: block; font: 700 46px/1 var(--display); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.stat span { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--text-3); }
+.stat span::after { content: "→"; font-family: var(--mono); opacity: 0; transform: translateX(-4px); transition: .2s; color: var(--signal); }
+.stat:hover { background: rgba(255,255,255,.025); }
+.stat:hover span::after { opacity: 1; transform: none; }
+.stat[aria-pressed="true"] b { color: var(--signal); }
+.stat[aria-pressed="true"]::before { content: ""; position: absolute; left: 0; right: 0; top: -1px; height: 2px; background: var(--signal); }
+.stat:focus-visible { outline: 2px solid var(--signal); outline-offset: -2px; }
 
-/* 筛选栏 */
-.bar { position: sticky; top: 0; z-index: 10; background: var(--bg); padding: 10px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
-.bar input[type=search] { flex: 1 1 220px; min-width: 0; font: inherit; padding: 7px 12px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); color: var(--text); }
-.bar input[type=search]:focus { outline: none; border-color: var(--accent); }
-.chips { display: flex; flex-wrap: wrap; gap: 6px; flex: 1 1 100%; }
-.chips button, .toggle { font: inherit; font-size: 13px; padding: 5px 11px; border-radius: 999px; border: 1px solid var(--line); background: var(--surface); color: var(--text-2); cursor: pointer; white-space: nowrap; transition: border-color .15s, color .15s; }
-.chips button:hover, .toggle:hover { border-color: var(--accent); color: var(--accent); }
-.chips button[aria-pressed=true], .toggle[aria-pressed=true] { background: var(--text); color: var(--bg); border-color: var(--text); }
-.chips button span { opacity: .6; margin-left: 3px; font-variant-numeric: tabular-nums; }
-.lang { display: inline-flex; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 999px; background: var(--surface); }
-.lang button { font: inherit; font-size: 13px; line-height: 1.2; border: 0; background: none; color: var(--text-3); padding: 4px 10px; border-radius: 999px; cursor: pointer; }
-.lang button:hover { color: var(--text); }
-.lang button[aria-pressed="true"] { background: var(--text); color: var(--bg); }
+/* ── 实测结论板 ───────────────────────── */
+.board-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; margin: 56px 0 16px; }
+.board-head h2 { font: 700 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); margin: 0; }
+.board-head p { margin: 0; font-size: 13px; color: var(--text-3); }
+.board { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+.hl {
+  all: unset; cursor: pointer; display: flex; flex-direction: column; gap: 10px; min-height: 196px;
+  padding: 22px 22px 20px; border-radius: var(--radius); position: relative; overflow: hidden;
+  background: linear-gradient(180deg, var(--card-2), var(--card)); border: 1px solid var(--line);
+  transition: border-color .2s, transform .2s;
+}
+.hl::before { content: ""; position: absolute; inset: 0 0 auto 0; height: 2px; background: var(--tone); opacity: .9; }
+.hl::after { content: ""; position: absolute; width: 220px; height: 220px; right: -90px; top: -110px; border-radius: 50%; background: var(--tone); opacity: .07; filter: blur(10px); transition: opacity .2s; }
+.hl:hover { border-color: color-mix(in srgb, var(--tone) 45%, transparent); transform: translateY(-2px); }
+.hl:hover::after { opacity: .14; }
+.hl:focus-visible { outline: 2px solid var(--tone); outline-offset: 2px; }
+.hl-top { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.hl-name { font-weight: 650; font-size: 15px; color: var(--text); }
+.hl-metric { font: 800 54px/1 var(--display); letter-spacing: -0.04em; color: var(--tone); font-variant-numeric: tabular-nums; margin-top: 6px; }
+.hl-label { font: 500 12.5px/1.3 var(--mono); color: var(--text-3); text-transform: lowercase; }
+html[data-lang="zh"] .hl-label { text-transform: none; font-family: inherit; }
+.hl-line { margin: auto 0 0; font-size: 14px; line-height: 1.6; color: var(--text-2); }
+.hl-go { font: 600 12px/1 var(--mono); color: var(--text-3); transition: color .2s, transform .2s; }
+.hl:hover .hl-go { color: var(--tone); transform: translateX(2px); }
 
-/* 卡片 */
-.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 12px; align-items: start; }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 6px; transition: border-color .15s, box-shadow .15s, transform .15s; }
-.card:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); box-shadow: var(--shadow); transform: translateY(-1px); }
-.card.tested { border-color: color-mix(in srgb, var(--good) 45%, var(--line)); }
-.card.tested:hover { border-color: color-mix(in srgb, var(--accent) 55%, var(--line)); }
-.card.flash { animation: flash 1.6s ease-out; }
-@keyframes flash { 0%, 30% { box-shadow: 0 0 0 3px var(--accent); } 100% { box-shadow: 0 0 0 0 transparent; } }
-.card-name { font-weight: 600; line-height: 1.4; word-break: break-word; margin: 0; font-size: 15.5px; }
-.card-name a { color: var(--accent); text-decoration: none; }
-.card-name a::after { content: "↗"; font-size: .8em; margin-left: 4px; opacity: .7; display: inline-block; transition: transform .15s; }
-.card-name a:hover { text-decoration: underline; }
-.card-name a:hover::after { transform: translate(2px, -2px); opacity: 1; }
-.desc { color: var(--text-2); margin: 0; }
-.meta { display: flex; flex-wrap: wrap; gap: 6px; font-size: 12px; }
-.tag { padding: 2px 7px; border-radius: 5px; background: var(--surface-2); color: var(--text-2); }
-.tag.src { background: transparent; border: 1px solid var(--line); color: var(--text-3); }
-.params { font-size: 13px; margin: 0; }
-.params b { font-weight: 600; color: var(--text-2); margin-right: 4px; }
-.warn { font-size: 13px; color: var(--warn); margin: 0; }
-.actions { margin-top: auto; padding-top: 6px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-.btn { display: inline-flex; align-items: center; gap: 5px; font-size: 12.5px; font-weight: 600; line-height: 1; padding: 7px 11px; border-radius: 7px; text-decoration: none; border: 1px solid var(--line); color: var(--text); background: var(--surface); transition: border-color .15s, color .15s, background .15s; }
-.btn:hover { border-color: var(--accent); color: var(--accent); }
-.btn.primary { background: var(--accent-bg); border-color: transparent; color: var(--accent); }
-.btn.primary:hover { background: var(--accent); color: #fff; }
+/* 结论档位小标 */
+.tone { display: inline-flex; align-items: center; gap: 6px; font: 650 11.5px/1 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--tone); padding: 5px 9px 5px 8px; border-radius: 999px; background: color-mix(in srgb, var(--tone) 13%, transparent); white-space: nowrap; }
+html[data-lang="zh"] .tone { font-family: inherit; letter-spacing: 0; }
+.tone::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--tone); }
+.t-good { --tone: var(--good); } .t-mix { --tone: var(--mix); } .t-bad { --tone: var(--bad); } .t-used { --tone: var(--used); }
+
+/* ── 筛选栏 ───────────────────────────── */
+.bar {
+  position: sticky; top: 0; z-index: 20; margin: 64px -28px 0; padding: 14px 28px 12px;
+  background: rgba(11, 11, 13, .78); -webkit-backdrop-filter: saturate(140%) blur(14px); backdrop-filter: saturate(140%) blur(14px);
+  border-bottom: 1px solid var(--line);
+}
+.bar-row { display: flex; gap: 10px; align-items: center; }
+.search { flex: 1; position: relative; }
+.search svg { position: absolute; left: 13px; top: 50%; transform: translateY(-50%); width: 15px; height: 15px; color: var(--text-3); }
+.search input { width: 100%; font: inherit; font-size: 14px; color: var(--text); background: var(--bg-2); border: 1px solid var(--line); border-radius: 10px; padding: 9px 12px 9px 36px; transition: border-color .2s; }
+.search input::placeholder { color: var(--text-3); }
+.search input:focus { outline: none; border-color: color-mix(in srgb, var(--signal) 60%, transparent); }
+.switch { all: unset; cursor: pointer; display: inline-flex; align-items: center; gap: 9px; font-size: 13px; color: var(--text-2); padding: 8px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); white-space: nowrap; }
+.switch i { width: 26px; height: 15px; border-radius: 999px; background: var(--line-2); position: relative; transition: background .2s; }
+.switch i::after { content: ""; position: absolute; left: 2px; top: 2px; width: 11px; height: 11px; border-radius: 50%; background: var(--text-2); transition: transform .2s, background .2s; }
+.switch[aria-pressed="true"] { color: var(--text); border-color: color-mix(in srgb, var(--signal) 40%, transparent); }
+.switch[aria-pressed="true"] i { background: var(--signal); }
+.switch[aria-pressed="true"] i::after { transform: translateX(11px); background: var(--signal-ink); }
+.tabs { display: flex; gap: 4px; margin-top: 12px; overflow-x: auto; scrollbar-width: none; }
+.tabs::-webkit-scrollbar { display: none; }
+.tabs button { all: unset; cursor: pointer; flex: none; font-size: 13px; color: var(--text-3); padding: 6px 12px; border-radius: 8px; transition: color .15s, background .15s; }
+.tabs button span { font: 500 11px/1 var(--mono); margin-left: 6px; opacity: .6; }
+.tabs button:hover { color: var(--text); background: rgba(255,255,255,.04); }
+.tabs button[aria-pressed="true"] { color: var(--signal-ink); background: var(--signal); }
+.tabs button[aria-pressed="true"] span { opacity: .75; }
+
+/* ── 目录 ─────────────────────────────── */
+.sec { margin-top: 64px; }
+.sec-head { display: grid; grid-template-columns: 40px 1fr auto; align-items: baseline; gap: 0 12px; padding-bottom: 16px; margin-bottom: 18px; border-bottom: 1px solid var(--line); }
+.sec-no { font: 600 13px/1 var(--mono); color: var(--signal); }
+.sec-head h2 { font: 750 28px/1.15 var(--display); letter-spacing: -0.02em; margin: 0; }
+.sec-count { font: 500 13px/1 var(--mono); color: var(--text-3); }
+.sec-intro { grid-column: 2 / 4; margin: 8px 0 0; font-size: 14px; color: var(--text-3); max-width: 760px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: 12px; align-items: start; }
+.card {
+  background: var(--card); border: 1px solid var(--line); border-radius: var(--radius);
+  padding: 18px 18px 14px; display: flex; flex-direction: column; gap: 8px;
+  transition: border-color .2s, background .2s, transform .2s;
+}
+.card:hover { border-color: var(--line-2); background: #17171b; transform: translateY(-1px); }
+.card.open { border-color: color-mix(in srgb, var(--tone) 35%, transparent); }
+.card.flash { animation: flash 1.8s ease-out; }
+@keyframes flash { 0%, 35% { box-shadow: 0 0 0 2px var(--signal), 0 0 32px rgba(200,245,60,.25); } 100% { box-shadow: 0 0 0 0 transparent; } }
+.card-top { display: flex; align-items: center; gap: 8px; min-height: 18px; }
+.modes { font: 500 11px/1 var(--mono); letter-spacing: .04em; color: var(--text-3); text-transform: uppercase; }
+.card h3 { font-size: 16px; font-weight: 650; line-height: 1.4; margin: 0; letter-spacing: -0.005em; word-break: break-word; }
+.card h3 a { text-decoration: none; background-image: linear-gradient(var(--signal), var(--signal)); background-size: 0 1px; background-repeat: no-repeat; background-position: 0 100%; transition: background-size .25s, color .2s; }
+.card h3 a::after { content: "↗"; font: 500 .8em var(--mono); margin-left: 6px; color: var(--text-3); display: inline-block; transition: transform .2s, color .2s; }
+.card h3 a:hover { color: var(--signal); background-size: 100% 1px; }
+.card h3 a:hover::after { color: var(--signal); transform: translate(2px, -2px); }
+.desc { margin: 0; color: var(--text-2); font-size: 14px; }
+.params { margin: 0; font: 500 12.5px/1.55 var(--mono); color: var(--text-2); background: var(--bg-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 10px; }
+.params b { color: var(--text-3); font-weight: 500; margin-right: 6px; }
+.warn { margin: 0; font-size: 13px; color: var(--mix); }
+.warn::before { content: "! "; font: 700 12px var(--mono); }
+.foot { display: flex; align-items: center; gap: 8px; margin-top: auto; padding-top: 10px; border-top: 1px dashed var(--line); }
+.btn { display: inline-flex; align-items: center; gap: 7px; font: 600 12.5px/1 inherit; color: var(--text); text-decoration: none; padding: 8px 11px; border-radius: 8px; border: 1px solid var(--line-2); background: rgba(255,255,255,.03); transition: border-color .2s, background .2s, color .2s; }
+.btn:hover { border-color: var(--signal); color: var(--signal); background: rgba(200,245,60,.06); }
 .btn .ico { width: 14px; height: 14px; flex: none; }
-.btn .arr { opacity: .7; }
+.btn .arr { font-family: var(--mono); opacity: .55; }
 .nolink { font-size: 12.5px; color: var(--text-3); }
-
-.mine { display: none; margin-top: 4px; padding: 10px 12px; border-radius: 8px; background: var(--good-bg); font-size: 13.5px; }
-.mine.neg { background: var(--bad-bg); }
-.mine.mix { background: var(--warn-bg); }
-.mine.used { background: var(--surface-2); }
-.card.open .mine { display: block; animation: reveal .18s ease-out; }
+.toggle { all: unset; cursor: pointer; margin-left: auto; display: inline-flex; align-items: center; gap: 6px; }
+.toggle .caret { display: inline-flex; width: 20px; height: 20px; align-items: center; justify-content: center; border-radius: 50%; color: var(--tone); background: color-mix(in srgb, var(--tone) 10%, transparent); transition: transform .2s, background .2s; }
+.toggle .caret svg { width: 10px; height: 10px; }
+.toggle:hover .caret { background: color-mix(in srgb, var(--tone) 22%, transparent); }
+.toggle:hover .tone { background: color-mix(in srgb, var(--tone) 22%, transparent); }
+.card.open .toggle .caret { transform: rotate(180deg); }
+.mine { display: none; margin-top: 2px; padding: 14px 14px 12px; border-radius: 10px; background: color-mix(in srgb, var(--tone) 7%, var(--bg-2)); border: 1px solid color-mix(in srgb, var(--tone) 18%, transparent); font-size: 13.5px; }
+.card.open .mine { display: block; animation: reveal .2s ease-out; }
 @keyframes reveal { from { opacity: 0; transform: translateY(-4px); } to { opacity: 1; transform: none; } }
-.mine-head { font-weight: 600; margin-bottom: 2px; }
-.mine-toggle { margin-left: auto; border: 0; font-family: inherit; cursor: pointer; display: inline-flex; align-items: center; gap: 4px; padding: 6px 9px; transition: filter .15s, box-shadow .15s; }
-.mine-toggle:hover { filter: brightness(1.08); box-shadow: 0 2px 8px rgba(0,0,0,.15); }
-.mine-toggle .caret { display: inline-block; font-size: 10px; transition: transform .18s; }
-.card.open .mine-toggle .caret { transform: rotate(180deg); }
-.chip { font-size: 12px; line-height: 1; padding: 4px 7px; border-radius: 999px; font-weight: 600; white-space: nowrap; }
-.chip-good { background: var(--good); color: #fff; }
-.chip-bad { background: var(--bad); color: #fff; }
-.chip-mix { background: var(--warn); color: #fff; }
-.chip-used { background: var(--text-3); color: var(--bg); }
-.mine p { margin: 2px 0; }
-.mine .when { color: var(--text-3); font-size: 12px; }
-.mine .links { margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; }
-.mine .links .btn { background: var(--surface); }
+.mine-head { font-weight: 650; color: var(--tone); margin-bottom: 6px; }
+.mine ul { margin: 0; padding: 0; list-style: none; }
+.mine li { position: relative; padding-left: 14px; margin: 5px 0; color: var(--text-2); }
+.mine li::before { content: ""; position: absolute; left: 0; top: .72em; width: 5px; height: 1px; background: var(--text-3); }
+.mine .when { margin: 8px 0 0; font: 500 11.5px/1.4 var(--mono); color: var(--text-3); }
+.mine .links { margin-top: 10px; display: flex; gap: 6px; flex-wrap: wrap; }
 
-.empty { color: var(--text-3); padding: 40px 0; text-align: center; display: none; }
-section.howto { margin-top: 56px; padding-top: 8px; border-top: 1px solid var(--line); }
-section.howto h2 { margin-top: 20px; }
-section.howto ol { padding-left: 22px; }
-code { background: var(--code-bg); padding: 1px 6px; border-radius: 4px; font-size: 13px; }
-footer { margin-top: 48px; color: var(--text-3); font-size: 13px; }
-@media (max-width: 720px) {
-  h1 { font-size: 26px; }
-  .tiles { grid-template-columns: repeat(2, 1fr); }
+.empty { color: var(--text-3); padding: 64px 0; text-align: center; display: none; }
+.howto { margin-top: 88px; padding: 28px 30px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2); }
+.howto h2 { font: 700 13px/1 var(--mono); letter-spacing: .14em; text-transform: uppercase; color: var(--text-2); margin: 0 0 14px; }
+.howto ol { margin: 0; padding: 0; list-style: none; counter-reset: s; display: grid; grid-template-columns: repeat(2, 1fr); gap: 14px 32px; }
+.howto li { counter-increment: s; position: relative; padding-left: 36px; color: var(--text-2); font-size: 14px; }
+.howto li::before { content: counter(s, decimal-leading-zero); position: absolute; left: 0; top: 1px; font: 600 12px/1.6 var(--mono); color: var(--signal); }
+code { font: 500 12.5px var(--mono); color: var(--text); background: rgba(255,255,255,.06); padding: 1px 6px; border-radius: 5px; }
+footer { margin-top: 40px; font-size: 12.5px; color: var(--text-3); line-height: 1.7; }
+footer a { color: var(--text-2); }
+
+@media (max-width: 900px) {
+  main { padding: 40px 18px 80px; }
+  .hero { grid-template-columns: 1fr; gap: 22px; }
+  h1 { font-size: 52px; }
+  .stats { grid-template-columns: repeat(2, 1fr); }
+  .stat:nth-child(3) { border-left: 0; }
+  .stat:nth-child(n+3) { border-top: 1px solid var(--line); }
+  .stat b { font-size: 36px; }
+  .board { grid-template-columns: 1fr 1fr; }
+  .bar { margin: 48px -18px 0; padding: 12px 18px 10px; }
+  .bar-row { flex-wrap: wrap; }
+  .search { flex: 1 1 100%; }
+  .howto ol { grid-template-columns: 1fr; }
+  .sec-head { grid-template-columns: 34px 1fr auto; }
+}
+@media (max-width: 560px) {
+  .board { grid-template-columns: 1fr; }
   .grid { grid-template-columns: 1fr; }
-  .chips { flex-wrap: nowrap; overflow-x: auto; padding-bottom: 2px; }
+  h1 { font-size: 44px; }
 }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
-  .card, .tile, .card-name a::after { transition: none; }
-  .card:hover, .tile:hover { transform: none; }
+  *, *::before, *::after { transition: none !important; animation: none !important; }
 }
 </style>
 </head>
 <body>
 <main>
-  <h1 id="title"></h1>
-  <p class="sub" id="sub"></p>
-  <div class="tiles" id="tiles"></div>
-  <div class="verdict" id="picks"></div>
+  <p class="eyebrow"><span class="dot"></span><span id="eyebrow"></span></p>
+  <section class="hero">
+    <h1 id="title"></h1>
+    <div>
+      <p class="lede" id="lede"></p>
+      <p class="byline" id="byline"></p>
+    </div>
+  </section>
+  <div class="stats" id="stats"></div>
+
+  <div class="board-head"><h2 id="boardTitle"></h2><p id="boardHint"></p></div>
+  <div class="board" id="board"></div>
 
   <div class="bar">
-    <input type="search" id="q">
-    <button class="toggle" id="onlyMine" aria-pressed="false"></button>
-    <div class="lang" role="group" aria-label="语言 Language">
-      <button type="button" data-set-lang="zh">中文</button>
-      <button type="button" data-set-lang="en">EN</button>
+    <div class="bar-row">
+      <label class="search">
+        <svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="7" cy="7" r="5.2" stroke="currentColor" stroke-width="1.5"/><path d="M11 11l3.5 3.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+        <input type="search" id="q">
+      </label>
+      <button class="switch" id="onlyMine" aria-pressed="false"><i></i><span id="onlyMineText"></span></button>
     </div>
-    <div class="chips" id="chips"></div>
+    <div class="tabs" id="tabs"></div>
   </div>
 
   <div id="list"></div>
@@ -176,117 +266,133 @@ footer { margin-top: 48px; color: var(--text-3); font-size: 13px; }
   <footer id="foot"></footer>
 </main>
 <script>
-const DATA = {"source": {"title": "52 Minimax H3 LoRA models for Optimized Video Generation", "url": "https://www.stablediffusiontutorials.com/2026/08/minimax-h3-lora-models.html", "date": "2026-09-05", "fetched": "2026-11-30"}, "updated": "2026-11-30", "cats": [{"id": "accel", "name": "加速", "nameEn": "Speed-up", "intro": "砍步数（20 步 → 2～8 步）。先看底模要求：有的要配专门的底模。加速 LoRA 一般只挂一个，不叠。", "introEn": "Fewer steps (20 → 2–8). Check the base-model requirement first: some need their own base. Use one speed-up LoRA at a time; don't stack them."}, {"id": "camera", "name": "运镜", "nameEn": "Camera", "intro": "推拉摇移、环绕、特殊机位。提示词写不出来的镜头运动，用 LoRA 补。", "introEn": "Push, pull, pan, orbit and unusual rigs: camera moves that prompts alone can't get."}, {"id": "motion", "name": "动作与物理", "nameEn": "Motion & physics", "intro": "人体动作、打斗、快速运动、碰撞坠落这类物理，以及动作控制。", "introEn": "Human motion, fighting, fast action, physics like collisions and falls, and motion control."}, {"id": "character", "name": "角色与人脸", "nameEn": "Characters & faces", "intro": "多视角、换脸、换人、年龄、面部写实和口型。", "introEn": "Multi-view turnarounds, face and character swaps, age, facial realism and lip sync."}, {"id": "style", "name": "风格与特效", "nameEn": "Style & effects", "intro": "动画、复古、像素、胶片等画风，以及情绪、特效类的调节。", "introEn": "Animation, retro, pixel and film looks, plus mood and effect controls."}, {"id": "quality", "name": "画质、格式与音频", "nameEn": "Quality, format & audio", "intro": "锐化、2K 精修、减少穿模、360° / VR180 格式、长视频防崩、ASMR 音频。", "introEn": "Sharpening, 2K refinement, fewer clipping artifacts, 360° / VR180 formats, long-video stability, ASMR audio."}, {"id": "other", "name": "其他用途", "nameEn": "Other uses", "intro": "把 H3 拿去做别的事。", "introEn": "Using H3 for something else."}, {"id": "notlora", "name": "不是 LoRA", "nameEn": "Not a LoRA", "intro": "常被当成 LoRA，其实是适配器、放大器、编码器或单独的底模，装法和 LoRA 不一样。", "introEn": "Often filed as LoRAs, but these are adapters, upscalers, encoders or separate base models, and they install differently."}], "picks": [["加速先装 <a class=\"jump\" href=\"#pika-flex\">Pika H3 Flex</a>：8 秒 720p 一条 328 秒，原版 20 步 1009 秒，快 3.1 倍，台词照样准；只有黏土这类手作风格会被做成精致 3D。", "For speed, start with <a class=\"jump\" href=\"#pika-flex\">Pika H3 Flex</a>: 328 s per 8-second 720p clip vs 1009 s for the 20-step base, 3.1× faster, with dialogue just as accurate. Only handmade looks like clay get turned into polished 3D."], ["抽卡、试提示词用 <a class=\"jump\" href=\"#pi-h3\">pi-H3 2 步</a>：8 秒一条 60 秒，比 Flex 再快 5～6 倍；质感偏粗，定稿交给 Flex。", "For drafts and prompt testing, use <a class=\"jump\" href=\"#pi-h3\">pi-H3 at 2 steps</a>: 60 s per 8-second clip, another 5–6× faster than Flex. It looks rougher, so leave finals to Flex."], ["要换底模的加速先别换：<a class=\"jump\" href=\"#n23\">alibaba-pai Acc</a> 和 <a class=\"jump\" href=\"#ptd\">PTD</a> 都要 34GB 的未剪枝底模，还比 8 步 Turbo 慢 8～15%。<a class=\"jump\" href=\"#hyperflow\">HyperFlow</a> 每步反而最慢，装了 Flex 就不用换。", "Skip speed-ups that need a different base: <a class=\"jump\" href=\"#n23\">alibaba-pai Acc</a> and <a class=\"jump\" href=\"#ptd\">PTD</a> both need the 34 GB unpruned base and ran 8–15% slower than the 8-step Turbo LoRA. <a class=\"jump\" href=\"#hyperflow\">HyperFlow</a> is actually the slowest per step; with Flex installed there's no reason to switch."], ["<a class=\"jump\" href=\"#regen2k\">Open-H3-Regenerate-2K</a> 能出 2K，但默认设置会把字和脸重画一遍，有字幕、有固定人设的片子先别用。", "<a class=\"jump\" href=\"#regen2k\">Open-H3-Regenerate-2K</a> does reach 2K, but its default settings redraw text and faces. Hold off on anything with on-screen text or fixed characters."], ["运镜、动作、角色、风格类按题材挑，一次只加一个，和不加的同种子比一下再决定留不留：<a class=\"jump\" href=\"#h3-dials\">H3 Dials</a> 实测「推一下就改一半画面」。", "Pick camera, motion, character and style LoRAs by subject. Add one at a time and compare against the same seed without it before keeping it: in my <a class=\"jump\" href=\"#h3-dials\">H3 Dials</a> test, a small nudge changed half the frame."]], "items": [{"id": "n1", "n": 1, "name": "H3 Licon VBVR LoRA", "cat": "quality", "modes": "I2V", "desc": "用重建的 VBVR 数据训练，减少物体重复、穿模和重叠", "url": "https://huggingface.co/LiconStudio/Minimax-H3-VBVR", "descEn": "Trained on rebuilt VBVR data; cuts duplicated objects, clipping and overlap"}, {"id": "n2", "n": 2, "name": "MiniMax-H3 360° Orbit LoRA", "cat": "camera", "modes": "FL2VA", "desc": "一张照片变成冻结时间的 360° 环绕，最后回到起始帧", "url": "https://huggingface.co/pablodawson/MiniMax-H3-360-Orbit-LoRA", "descEn": "One photo becomes a frozen-time 360° orbit that returns to the first frame"}, {"id": "n3", "n": 3, "name": "MiniMax H3 3D Animation Style LoRA", "cat": "style", "modes": "T2V / I2V", "desc": "3D 动画风格", "params": "人物强度 0.8；动物、奇幻角色、场景 1.0", "url": "https://huggingface.co/SOLRICKS/3D-Animation-Style-MiniMax-H3", "descEn": "3D animation style", "paramsEn": "Strength 0.8 for people; 1.0 for animals, fantasy characters and scenes"}, {"id": "n4", "n": 4, "name": "MiniMax-H3 Anime2Realism", "cat": "style", "modes": "Ref2V", "desc": "动漫图转写实真人，保留姿势、服装、构图和配色", "url": "https://huggingface.co/LiseTY/Minimax-H3-ref2v_Anime_2_Realism", "descEn": "Turns anime images into photoreal live action, keeping pose, clothing, composition and colors"}, {"id": "n5", "n": 5, "name": "MiniMax-H3 Character Swap LoRA", "cat": "character", "modes": "Ref2V", "desc": "给一张参考脸，替换源视频里的人（实验性，训练 1000 步）", "warn": "背景保留比底模好，但动作节奏、表情和硬切还会有点别扭", "url": "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA", "descEn": "Give it a reference face and it replaces the person in a source video (experimental, 1,000 training steps)", "warnEn": "Keeps the background better than the base, but motion timing, expressions and hard cuts can still feel off"}, {"id": "n6", "n": 6, "name": "TaoMate-H3 3-Step LoRA", "cat": "accel", "desc": "官方 TaoMate-H3 3 步 LoRA 的 ComfyUI 转换版，配原版 TaoMate-H3 模型用", "params": "3 步；480p / 768p / 1080p 都能用", "url": "https://huggingface.co/Robert1212star/TaoMate-H3-3Step-ComfyUI", "descEn": "ComfyUI conversion of the official TaoMate-H3 3-step LoRA; use it with the original TaoMate-H3 model", "paramsEn": "3 steps; works at 480p / 768p / 1080p"}, {"id": "n7", "n": 7, "name": "Kijai's TaoMate-H3 3-Step LoRA", "cat": "accel", "desc": "Kijai 重打包优化的同一个 3 步 LoRA", "params": "3 步", "url": "https://huggingface.co/Kijai/MiniMax-H3_comfy/blob/main/loras/minimax_h3_taomate_3step_lora_avg_rank_19_bf16.safetensors", "descEn": "Kijai's repacked, optimized build of the same 3-step LoRA", "paramsEn": "3 steps"}, {"id": "n8", "n": 8, "name": "10 ErosMax H3 beta5 Turbo LoRA", "cat": "accel", "desc": "配 10Eros_Max_h3_hybrid_beta5 底模用，不是给原版 H3 的（rank 128）", "params": "强度 0.4–0.6，14–16 步，Res_multistep + Simple", "url": "https://huggingface.co/NeuralDreamer/h3ErosMax_beta5_turbo_lora", "descEn": "For the 10Eros_Max_h3_hybrid_beta5 checkpoint, not the stock H3 (rank 128)", "paramsEn": "Strength 0.4–0.6, 14–16 steps, Res_multistep + Simple"}, {"id": "n9", "n": 9, "name": "MiniMax H3 Snorricam LoRA", "cat": "camera", "desc": "绑在身上的 Snorricam 机位效果", "url": "https://huggingface.co/Nebsh/Snorricam_H3_LORA", "descEn": "Body-mounted Snorricam camera look"}, {"id": "n10", "n": 10, "name": "MiniMax-H3 I2V Anime Motion LoRA", "cat": "motion", "modes": "I2V", "desc": "定格风格动漫动作：细微表情、轻柔动作、无缝循环（实验性，训练片段最长 15 秒）", "url": "https://huggingface.co/prithivMLmods/MiniMax-H3-I2V-Anime-Motion-LoRA", "descEn": "Stop-motion-style anime movement: subtle expressions, gentle motion, seamless loops (experimental, clips up to 15 s)"}, {"id": "n11", "n": 11, "name": "Minimax H3 Cinematic LoRA V0.1", "cat": "style", "desc": "写实电影感，适合商业摄影、60 年代胶片、戏剧光", "url": "https://huggingface.co/kirk86413/cinema-h3", "descEn": "Realistic cinematic look for commercial cinematography, 1960s film and dramatic lighting"}, {"id": "n12", "n": 12, "name": "Minimax H3 Age Slider LoRA", "cat": "character", "desc": "用 LoRA 强度调人物看起来的年龄", "url": "https://huggingface.co/Playtime-AI/Minimax_H3-Age_Slider", "descEn": "Sets how old a person looks through LoRA strength"}, {"id": "n13", "n": 13, "name": "Minimax H3 Turnaround LoRA", "cat": "character", "desc": "一张参考图加一句指令，出 5 个依次转过去的一致视角", "url": "https://huggingface.co/matlod/minimax-h3-turnaround", "descEn": "One reference image plus a short instruction gives five consistent views, each turned further"}, {"id": "n14", "n": 14, "name": "MiniMax H3 Retro Toon 70s LoRA", "cat": "style", "desc": "70 年代动画长片风格", "url": "https://huggingface.co/KennethFal/retro-toon-70s-lora-minimax-h3", "descEn": "1970s animated-feature look"}, {"id": "n15", "n": 15, "name": "MiniMax H3 Low Poly retro 3D LoRA", "cat": "style", "desc": "90 年代末主机低多边形 3D，音频保持同步（rank 32）", "url": "https://huggingface.co/KennethFal/low-poly-lora-minimax-h3", "descEn": "Late-90s console low-poly 3D, audio stays in sync (rank 32)"}, {"id": "n16", "n": 16, "name": "MiniMax H3 16Bit Pixel SNES-era LoRA", "cat": "style", "desc": "SNES 时代 16 位像素动画", "url": "https://huggingface.co/KennethFal/16bit-pixel-lora-minimax-h3", "descEn": "SNES-era 16-bit pixel animation"}, {"id": "n17", "n": 17, "name": "MiniMax H3 Viggle LoRA", "cat": "character", "modes": "Ref2VA", "desc": "角色动画、动作迁移、换头", "url": "https://huggingface.co/silveroxides/MiniMax-H3_tests/tree/main/viggle_lora", "descEn": "Character animation, motion transfer and head swap"}, {"id": "n18", "n": 18, "name": "Minimax H3 Natural Face & Speech LoRA", "cat": "character", "modes": "T2V / I2V", "desc": "面部肌肉动作更自然，口型更准，英文说话更清楚", "url": "https://huggingface.co/vpakarinen/natural-face-speech-h3-lora", "descEn": "More natural facial muscle movement, better lip sync, clearer English speech"}, {"id": "n19", "n": 19, "name": "MiniMax H3 FaceSwap LoRA", "cat": "character", "modes": "Ref2VA", "desc": "把参考脸换到参考视频里的人身上，保留身体动作", "url": "https://huggingface.co/UntMods/FaceSwap_MiniMaxH3_REF2VA", "descEn": "Puts a reference face on the person in a reference video, keeping body motion"}, {"id": "n20", "n": 20, "name": "Minimax H3 ASMR Trigger & Audio LoRA", "cat": "quality", "modes": "T2V / I2V", "desc": "轻声耳语和同步的 ASMR 音频", "url": "https://huggingface.co/vpakarinen/asmr-trigger-audio-h3-lora", "descEn": "Soft whispers with synced ASMR audio"}, {"id": "n21", "n": 21, "name": "MiniMax H3 Sharpness LoRA", "cat": "quality", "modes": "Ref2VA / FL2VA", "desc": "用引导 latent 锐化源视频，保持写实（rank 64）", "url": "https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI", "descEn": "Sharpens a source video with guide latents while keeping it photoreal (rank 64)", "mine": {"tone": "mix", "verdict": "看不出更锐", "verdictEn": "No visible sharpening", "points": ["测的是这个仓库的 LMS Sharp v1.0 r64（minimax_h3_lms_v1.0_r64），放在 Regen2K 的 124 帧小测里。", "加上它看不出更锐；送静音音频时人物表情被改（分不清是 LMS 还是静音造成的）。"], "pointsEn": ["Tested LMS Sharp v1.0 r64 from this repo (minimax_h3_lms_v1.0_r64) in a 124-frame Regen2K run.", "No visible gain in sharpness; with silent audio fed in, facial expressions changed (unclear whether LMS or the silence caused it)."], "date": "2026-10-29", "where": "RTX 4080"}}, {"id": "n22", "n": 22, "name": "Minimax H3 Singularity LoRA", "cat": "style", "desc": "视觉特效，原作者没单独发布，手动提取出来的", "warn": "强度别超过 0.5，否则出瑕疵", "url": "https://huggingface.co/TenStrip/Minimax-h3_Singularity-Lora", "descEn": "Visual effect, extracted by hand because the original developer never released it on its own", "warnEn": "Keep strength at 0.5 or lower, or artifacts appear"}, {"id": "n23", "n": 23, "name": "MiniMax-H3 Acc LoRA（alibaba-pai）", "cat": "accel", "modes": "FL2VA / Ref2VA", "desc": "阿里 PAI 用并行解码蒸馏（PDD）做的加速 LoRA", "url": "https://huggingface.co/alibaba-pai/MiniMax-H3-Acc-LoRAs", "descEn": "Alibaba PAI speed-up LoRA trained with Parallel Decoding Distillation (PDD)", "nameEn": "MiniMax-H3 Acc LoRA (alibaba-pai)", "mine": {"tone": "bad", "verdict": "不用换", "verdictEn": "Not worth switching", "points": ["要未剪枝底模，int8 版也有 34GB，ComfyUI 常用的剪枝版是 21GB。", "速度比当时在用的 8 步 Turbo / DMD-8 还慢 8～15%。", "除非出了剪枝底模的版本或者 ComfyUI 原生支持，否则不用重测。"], "pointsEn": ["Needs the unpruned base: 34 GB even in int8, vs 21 GB for the pruned base most ComfyUI setups use.", "8–15% slower than the 8-step Turbo / DMD-8 LoRAs I was using.", "Not worth retesting unless a pruned-base build or native ComfyUI support appears."], "date": "2026-10-23"}}, {"id": "n24", "n": 24, "name": "MiniMax H3 Equirectangular 360° LoRA", "cat": "quality", "desc": "完整球面 360° 视频，地平线在正中，24 FPS，带原生音频", "url": "https://huggingface.co/shamanic/minimax-h3-equi360-lora", "descEn": "Full spherical 360° video with the horizon at the center, 24 FPS, native audio"}, {"id": "n25", "n": 25, "name": "MiniMax H3 FL2V 8-Step Motion Enhancer LoRA", "cat": "accel", "modes": "FL2V", "desc": "在 LightX2V 8 步 LoRA 基础上做的，针对人体结构和动作", "params": "8 步", "url": "https://huggingface.co/rzgar/minimax-h3_fl2v_8Step_motion_enhancer", "descEn": "Built on the LightX2V 8-step LoRA, tuned for human anatomy and motion", "paramsEn": "8 steps"}, {"id": "n26", "n": 26, "name": "Minimax H3 Semantic Bridge Adapter", "cat": "notlora", "desc": "条件空间适配器（ComfyUI 自定义节点），提升人体结构相关的提示词遵循；用 SenseNova U1.5 当老师蒸馏，推理时不需要 SenseNova。", "descEn": "Conditioning-space adapter (ComfyUI custom node) that improves prompt adherence for human anatomy; distilled with SenseNova U1.5 as a teacher, which isn't needed at inference.", "url": "https://github.com/Speach1sdef178/MiniMax-H3-Semantic-Bridge", "modes": "FL2VA / T2V", "warn": "v1 不支持 Ref2VA；别用来做参考音频唱歌或口型，作者实测发音变差", "warnEn": "v1 doesn't support Ref2VA; don't use it for reference-audio singing or lip sync, where the author saw worse articulation"}, {"id": "n27", "n": 27, "name": "Minimax H3 World Keyboard-Driven LoRA", "cat": "motion", "desc": "首帧加键盘输入，控制角色动作和镜头", "url": "https://huggingface.co/DANNY621/H3-World", "descEn": "A first frame plus keyboard input drives character actions and the camera"}, {"id": "n28", "n": 28, "name": "Minimax H3 Motion Continuity Repair LoRA", "cat": "motion", "desc": "修快速动作：跑、运动、跳舞、打斗、兵器", "url": "https://huggingface.co/JOKER141/MiniMax-H3-General-Motion-Continuity-Repair", "descEn": "Fixes fast action: running, sports, dancing, fighting, weapons"}, {"id": "n29", "n": 29, "name": "MiniMax H3 VR180 Stereoscopic SBS LoRA", "cat": "quality", "desc": "左右眼并排的 VR180 立体视频，24 FPS，带原生音频", "url": "https://huggingface.co/rehan-fal/minimax-h3-vr180-sbs-lora", "descEn": "Side-by-side VR180 stereo video, 24 FPS, native audio"}, {"id": "n30", "n": 30, "name": "MiniMax H3 Human Motion LoRA", "cat": "motion", "modes": "T2V / I2V", "desc": "更好的人体动作", "params": "720×1280，权重 0.4–0.8，15–30 步", "url": "https://huggingface.co/vpakarinen/better-human-motion-h3-lora", "descEn": "Better human motion", "paramsEn": "720×1280, weight 0.4–0.8, 15–30 steps"}, {"id": "n31", "n": 31, "name": "MiniMax H3 Influencer LoRA", "cat": "style", "modes": "T2V / I2V", "desc": "Instagram / TikTok 网红风格", "params": "720×1280，权重 0.75–0.8，15–30 步", "url": "https://huggingface.co/vpakarinen/insta-tiktok-aesthetics-h3-lora", "descEn": "Instagram / TikTok influencer look", "paramsEn": "720×1280, weight 0.75–0.8, 15–30 steps"}, {"id": "n32", "n": 32, "name": "MiniMax H3 Facial Realism CloseUp LoRA", "cat": "character", "desc": "特写的皮肤和微表情细节", "url": "https://huggingface.co/prithivMLmods/MiniMax-H3-Facial-Realism-CloseUp", "descEn": "Close-up skin and micro-expression detail"}, {"id": "n33", "n": 33, "name": "MiniMax H3 VH5Tape VHS LoRA", "cat": "style", "desc": "80 年代电视转录 VHS 录像带质感", "url": "https://huggingface.co/KennethFal/vh5tape-vhs-lora-minimax-h3", "descEn": "1980s broadcast-to-VHS tape look"}, {"id": "n34", "n": 34, "name": "FastH3 Dense 4-Step v1 LoRA", "cat": "accel", "desc": "FastH3-Dense-4-step-v1 的剪枝 ComfyUI 版（Dense，无 VSA）", "params": "4 步，CFG 1，Euler / Simple，video shift 12，audio shift 3", "warn": "4 步时音频可能变差，要音频建议 8 步", "url": "https://huggingface.co/Hippotes/MiniMax-H3-Experiments/tree/main", "descEn": "Pruned ComfyUI build of FastH3-Dense-4-step-v1 (dense, no VSA)", "paramsEn": "4 steps, CFG 1, Euler / Simple, video shift 12, audio shift 3", "warnEn": "Audio may suffer at 4 steps; use 8 steps if audio matters"}, {"id": "n35", "n": 35, "name": "Minimax H3 STUDIO 1939 Animation LoRA", "cat": "style", "desc": "30 年代水粉背景老动画", "url": "https://huggingface.co/lovis93/studio-1939-old-animation-lora-minimax-h3", "descEn": "1930s animation with gouache backgrounds"}, {"id": "n36", "n": 36, "name": "MiniMax-H3 with Z-Image-native", "cat": "notlora", "desc": "模型变体，套用 Z-Image 的空间注意力；有 4-bit 版省显存", "url": "https://huggingface.co/joeygambino/MiniMax-H3-x-Z-Image-native", "descEn": "Model variant using Z-Image's spatial attention; 4-bit builds save VRAM"}, {"id": "n37", "n": 37, "name": "MiniMax H3 Turbo Sparse Linear Attention LoRA", "cat": "accel", "desc": "LightX2V，注意力 85% 稀疏", "params": "RTX 5090 上约快 2.5 倍", "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo-SLA", "descEn": "LightX2V, 85% attention sparsity", "paramsEn": "About 2.5× faster on an RTX 5090"}, {"id": "n38", "n": 38, "name": "MiniMax H3 Turbo 4-Step V1.1 LoRA", "cat": "accel", "desc": "LightX2V 出品", "params": "4 步", "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo", "descEn": "From LightX2V", "paramsEn": "4 steps", "mine": {"tone": "used", "verdict": "Pika Flex 之前的默认加速", "verdictEn": "My default speed-up before Pika Flex", "points": ["同一个仓库的 8 步 v1.1（768p）是我换 Pika Flex 之前的默认，H3 FaceRefine 修脸工作流和天台跳舞 demo 都用它。", "4 步 v1.2 只在 Open-H3-Regenerate-2K 的诊断里单独挂过：39 帧 2K 149 秒，干净、字对、构图保住，但人换了。", "没有单独和原版做过速度、质量对照。"], "pointsEn": ["The 8-step v1.1 (768p) from the same repo was my default before Pika Flex; the H3 FaceRefine workflow and the rooftop dance demo both use it.", "The 4-step v1.2 was only used on its own while diagnosing Open-H3-Regenerate-2K: 149 s for 39 frames at 2K, clean, text intact, framing kept, but the person changed.", "No standalone speed or quality comparison against the base."], "date": "2026-10", "links": [{"label": "天台跳舞 demo", "labelEn": "Rooftop dance demo", "url": "https://eternityspring.github.io/ai-explorations/rooftop-dance-360/"}]}}, {"id": "n39", "n": 39, "name": "MiniMax-H3 Looping Sketch Anime LoRA", "cat": "style", "desc": "手绘动漫草稿风循环动画", "url": "https://huggingface.co/Inner-Reflections/MiniMax-H3-Looping-Sketch-Anime", "descEn": "Looping hand-drawn anime sketch style"}, {"id": "n40", "n": 40, "name": "Minimax H3 + Krea 2 Style LoRA", "cat": "style", "modes": "主要 T2V", "desc": "Krea 2 风格（实验性）", "url": "https://huggingface.co/TenStrip/Krea2-H3-Style-Lora", "descEn": "Krea 2-inspired look (experimental)", "modesEn": "Mostly T2V"}, {"id": "n41", "n": 41, "name": "MiniMax H3 RAVEN Streaming LoRA", "cat": "quality", "desc": "流式长视频外推，减少越往后越崩", "url": "https://huggingface.co/mvp-lab/MiniMax-H3-RAVEN-Streaming-LoRA", "descEn": "Streaming long-video extrapolation that degrades less over time"}, {"id": "n42", "n": 42, "name": "MiniMax-H3 Prompt Rewriter LoRA 8B", "cat": "notlora", "desc": "LightX2V 的 8B 提示词扩写适配器，短想法扩成详细提示词", "url": "https://huggingface.co/lightx2v/MiniMax-H3-Prompt-Rewriter-LoRA-8B", "descEn": "LightX2V's 8B prompt-expansion adapter: turns short ideas into detailed prompts"}, {"id": "n43", "n": 43, "name": "Wan2.2 + Minimax H3 Motion LoRA", "cat": "motion", "desc": "把 Wan2.2 的动作能力搬到 H3", "url": "https://huggingface.co/TenStrip/Wan2.2_H3_Motion_Lora", "descEn": "Brings Wan2.2's motion to H3"}, {"id": "n44", "n": 44, "name": "MiniMax H3 Wushu Action LoRA", "cat": "motion", "desc": "武术动作：拳、腿、棍", "url": "https://huggingface.co/Jojocodex/minimax-h3-wushu-action-lora", "descEn": "Martial arts: punches, kicks, staff work"}, {"id": "n45", "n": 45, "name": "MiniMax H3 Camera Motion LoRA", "cat": "camera", "desc": "推、拉、摇、移、环绕、手持", "url": "https://huggingface.co/Jojocodex/minimax-h3-Camera-Motion-lora", "descEn": "Push, pull, pan, tilt, orbit and handheld"}, {"id": "n46", "n": 46, "name": "MiniMax H3 Spatial Physics LoRA", "cat": "motion", "desc": "碰撞、堆叠、坠落、遮挡", "url": "https://huggingface.co/Jojocodex/minimax-h3-spatial-physics-lora", "descEn": "Collisions, stacking, falling and occlusion"}, {"id": "n47", "n": 47, "name": "MiniMax H3 Latent Upscaler", "cat": "notlora", "desc": "latent 放大器，约 8 万对视频和图片训练，在 24 通道 VAE latent 上放大并保持时序", "url": "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler", "descEn": "Latent upscaler trained on about 80,000 video and image pairs; upscales 24-channel VAE latents and keeps temporal structure", "mine": {"tone": "used", "verdict": "在 Regen2K 配方里用过", "verdictEn": "Used as part of the Regen2K recipe", "points": ["作为 Open-H3-Regenerate-2K 配方的一环用过，没单独评。整套配方的结论见「画质」里的 Regen2K 条目。"], "pointsEn": ["Used as one piece of the Open-H3-Regenerate-2K recipe, not evaluated on its own. See the Regen2K entry under Quality for the full result."], "date": "2026-10-29"}}, {"id": "n48", "n": 48, "name": "MiniMax-H3 Anime Line Art Colorization LoRA", "cat": "style", "desc": "动漫线稿进，上色动画出（DiffSynth-Studio）", "url": "https://huggingface.co/DiffSynth-Studio/MiniMax-H3-LoRA-LineartAnime", "descEn": "Anime line art in, colored animation out (DiffSynth-Studio)"}, {"id": "n49", "n": 49, "name": "10 Eros MiniMax H3", "cat": "notlora", "desc": "底模，混合了 LTX 2.3 和 Wan 2.2 的特点，I2V / 参考工作流不挂额外 LoRA 直接用", "url": "https://huggingface.co/TenStrip/10Eros-Max", "descEn": "Base model mixing traits of LTX 2.3 and Wan 2.2, meant for I2V / reference workflows without extra LoRAs"}, {"id": "n50", "n": 50, "name": "MiniMax H3 Realism People LoRA", "cat": "character", "desc": "人物写实：面部细节、皮肤质感、手势、电影光（fal）", "url": "https://huggingface.co/fal/MiniMax-H3-Realism-People-LoRA", "descEn": "Realistic people: facial detail, skin texture, gestures, film lighting (fal)"}, {"id": "n51", "n": 51, "name": "MiniMax H3 Acceleration LoRA（joyfox）", "cat": "accel", "modes": "T2V / I2V", "desc": "固定 4 步 Euler", "params": "4 步", "url": "https://huggingface.co/joyfox/MiniMax-H3-Turbo", "descEn": "Fixed 4-step Euler", "paramsEn": "4 steps", "nameEn": "MiniMax H3 Acceleration LoRA (joyfox)"}, {"id": "n52", "n": 52, "name": "MiniMax-H3 Audio-Video Acceleration LoRA", "cat": "accel", "desc": "标准 20 NFE 降到固定 8 NFE Euler，保留立体声和音画同步", "params": "8 NFE", "url": "https://huggingface.co/tutututututu/Tutu-MiniMax-H3-AudioVideo-20to8-NFE-LoRA", "descEn": "Cuts the standard 20 NFE to a fixed 8-NFE Euler run, keeping stereo audio and sync", "paramsEn": "8 NFE"}, {"id": "pika-flex", "name": "Pika H3 Flex（FL2VA）", "nameEn": "Pika H3 Flex (FL2VA)", "cat": "accel", "modes": "FL2VA / T2V", "desc": "Pika 在 H3 上后训练的 6 步 LoRA，出带声音的视频。Comfy-Org 有重打包的 ComfyUI 版（pika_h3_flex_fl2va_v1_bf16，1.96GB），直接挂在官方剪枝 int8 底模上。", "descEn": "Pika's 6-step LoRA post-trained on H3, making video with sound. Comfy-Org has a ComfyUI repack (pika_h3_flex_fl2va_v1_bf16, 1.96 GB) that loads straight onto the official pruned int8 base.", "params": "6 步，lcm，CFG 1，强度 1.0，sigma 列表按官方，不要再叠 Turbo", "paramsEn": "6 steps, lcm, CFG 1, strength 1.0, official sigma list, don't stack another Turbo LoRA", "url": "https://github.com/Pika-Labs/Pika-H3-Flex", "mine": {"tone": "good", "verdict": "最值得装，现在定稿默认用它", "verdictEn": "The one to install; my default for finals", "points": ["8 秒 1280×736：Flex 327～330 秒，原版 20 步 1008～1011 秒，快 3.1 倍。每步耗时一样（约 49 秒），快全靠步数少。", "两组对白 6 句台词，两边转写一字不差，切点都在 ±0.25 秒内，画面更清楚。", "黏土定格会被做成光滑的 3D 模型，手作感没了，这类风格先用原版。", "再叠 SageAttention：8 秒 720p 约 176 秒，比不开快 1.9 倍。"], "pointsEn": ["8 s at 1280×736: Flex 327–330 s vs 1008–1011 s for the 20-step base, 3.1× faster. Each step takes the same ~49 s; the gain is all from fewer steps.", "Across 6 dialogue lines, transcripts matched the script on both sides, cuts landed within ±0.25 s, and the picture was sharper.", "Clay stop-motion turns into smooth 3D models and loses the handmade feel; use the base for that kind of look.", "Add SageAttention and an 8-second 720p clip takes about 176 s, 1.9× faster again."], "date": "2026-11-01", "where": "RTX 4080", "links": [{"label": "完整对比 demo", "labelEn": "Full comparison demo", "url": "https://eternityspring.github.io/ai-explorations/pika-h3-flex/"}]}}, {"id": "pika-flex-ref2va", "name": "Pika H3 Flex（Ref2VA）", "nameEn": "Pika H3 Flex (Ref2VA)", "cat": "accel", "modes": "Ref2VA", "desc": "Flex 的参考生视频版，Comfy-Org 重打包（pika_h3_flex_ref2va_v1_bf16），配 ref2va 剪枝 int8 底模。", "descEn": "The reference-to-video version of Flex, repacked by Comfy-Org (pika_h3_flex_ref2va_v1_bf16), used with the pruned int8 ref2va base.", "params": "6 步，lcm", "paramsEn": "6 steps, lcm", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3", "mine": {"tone": "used", "verdict": "快 2.8 倍，但 ref2va 模式人物不稳", "verdictEn": "2.8× faster, but characters drift in ref2va mode", "points": ["H100 上生成 304.7 秒，同条件 ref2va 20 步 844.3 秒。", "参考生视频模式人物不如首帧图生视频稳，还慢约 16%，对话近景多的段落别用。", "15 秒 ref2va 开 SageAttention 会崩，换 comfy kitchen INT8 注意力。"], "pointsEn": ["304.7 s on an H100 vs 844.3 s for 20-step ref2va under the same settings.", "Reference-to-video keeps characters less steady than first-frame image-to-video and is about 16% slower; avoid it for dialogue-heavy close-ups.", "15-second ref2va crashes with SageAttention; switch to comfy kitchen INT8 attention."], "date": "2026-11"}}, {"id": "pi-h3", "name": "pi-H3（2 步 / 4 步适配器）", "nameEn": "pi-H3 (2-step / 4-step adapters)", "cat": "accel", "modes": "FL2VA", "desc": "蒸馏到 2～4 步的适配器，配 ComfyUI-piFlow 插件用。默认 2 步 + DWD + sol 稀疏注意力。", "descEn": "Adapters distilled to 2–4 steps, used through the ComfyUI-piFlow plugin. Default: 2 steps + DWD + sol sparse attention.", "params": "2 步；显存峰值 13.5～14GB", "paramsEn": "2 steps; peak VRAM 13.5–14 GB", "url": "https://github.com/Lakonik/ComfyUI-piFlow", "mine": {"tone": "mix", "verdict": "抽卡神器，定稿别用", "verdictEn": "Great for drafts, not for finals", "points": ["8 秒 192 帧 1280×736：pi 2 步 60 秒，Pika Flex 366 秒，快 5～6 倍。", "整部 9 条短剧：pi 2 步合计 768 秒，Flex 6144 秒，台词同样准。", "写实镜头和首帧一致性略降（0.90 → 0.84），动得更多、质感偏粗，纯文生视频会冒出提示词没要的人声。", "4 步比 2 步慢 40%，人物一致性不比 2 步好；sol 稀疏在 4080 上快一倍。"], "pointsEn": ["8 s, 192 frames at 1280×736: pi 2-step 60 s vs Pika Flex 366 s, 5–6× faster.", "A whole 9-clip short drama: 768 s with pi 2-step vs 6144 s with Flex, dialogue just as accurate.", "Realistic shots drift a bit from the first frame (0.90 → 0.84), move more and look rougher; pure text-to-video adds voices the prompt didn't ask for.", "4 steps is 40% slower than 2 and no better at keeping characters; sol sparse attention doubles speed on a 4080."], "date": "2026-11-22", "where": "RTX 4080"}}, {"id": "ptd", "name": "MiniMax-H3 PTD LoRAs（taobao-content-ai）", "nameEn": "MiniMax-H3 PTD LoRAs (taobao-content-ai)", "cat": "accel", "desc": "淘宝内容 AI 的加速 LoRA，有 4 步等版本。", "descEn": "Speed-up LoRAs from Taobao Content AI, including a 4-step version.", "url": "https://huggingface.co/taobao-content-ai/MiniMax-H3-PTD-LoRAs", "mine": {"tone": "bad", "verdict": "不用换", "verdictEn": "Not worth switching", "points": ["和 Acc 一样要 34GB 的未剪枝底模，比 8 步 Turbo / DMD-8 慢 8～15%。", "只有 4 步版快了约 40%，但台词出了错字，环境声也偏小。"], "pointsEn": ["Like Acc, needs the 34 GB unpruned base and ran 8–15% slower than the 8-step Turbo / DMD-8 LoRAs.", "Only the 4-step version was faster (about 40%), but it got dialogue words wrong and ambient sound came out too quiet."], "date": "2026-10-23"}}, {"id": "hyperflow", "name": "HyperFlow H3 Flash", "cat": "notlora", "desc": "参数砍半的压缩版 H3 transformer（GGUF Q4_K_M 9GB），6 步出片，省显存和内存。", "descEn": "A compressed H3 transformer with less than half the parameters (GGUF Q4_K_M, 9 GB), 6 steps, lighter on VRAM and RAM.", "params": "6 步", "paramsEn": "6 steps", "url": "https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash", "mine": {"tone": "bad", "verdict": "装了 Flex 就不用换", "verdictEn": "No reason to switch if you have Flex", "points": ["8 秒 1344×768：HyperFlow 450～451 秒，Flex 417～418 秒，原版 1282～1294 秒。", "每步反而最慢（69.1 秒，Flex 64.5 秒），尾帧没 Flex 准，声音低 9～13 dB。", "提示词写的第 2、3 镜只隔 2 秒时会合成一镜。"], "pointsEn": ["8 s at 1344×768: HyperFlow 450–451 s, Flex 417–418 s, base 1282–1294 s.", "Slowest per step (69.1 s vs 64.5 s for Flex), less accurate last frame, audio 9–13 dB quieter.", "When shots 2 and 3 in the prompt were only 2 s apart, it merged them into one."], "date": "2026-11-07", "where": "RTX 4080"}}, {"id": "orb360", "name": "ORB360 LoRA（step 1500）", "nameEn": "ORB360 LoRA (step 1500)", "cat": "camera", "modes": "Ref2VA", "desc": "环绕 360° 运镜：一张图转一圈回到原图。和首尾帧版的 MiniMax-H3 360° Orbit LoRA 不是同一个。", "descEn": "360° orbit camera: one image circles all the way back to itself. Not the same as the first/last-frame MiniMax-H3 360° Orbit LoRA.", "params": "1024×768，124 帧，20 步", "paramsEn": "1024×768, 124 frames, 20 steps", "mine": {"tone": "mix", "verdict": "人物和漫画格能转，大片空地会翻车", "verdictEn": "Works on people and comic panels, fails on wide open ground", "points": ["漫画每一格都能绕一圈回到原图，双人格也能一起转。", "大片平地是弱点：网球场 4 次里 3 次镜头升到头顶、画面翻倒；空地 2 个种子 1 个成功。", "官方提示词会把室内背景补成户外，给每格写清 360° 环境后修好。", "和 Qwen Image 2.1 换视角对比：Qwen 42 张里只有 1 张真换了机位，ORB360 14 个角度全是新机位。"], "pointsEn": ["Every comic panel orbited back to the original, including two-person panels.", "Wide flat ground is the weak spot: on a tennis court the camera rose overhead and flipped in 3 of 4 tries; on an empty rooftop 1 of 2 seeds worked.", "The official prompt fills indoor backgrounds with outdoor scenery; spelling out the full 360° surroundings per panel fixed it.", "Against Qwen Image 2.1 view changes: only 1 of Qwen's 42 images actually moved the camera, while all 14 ORB360 angles were new viewpoints."], "date": "2026-10-11 ~ 10-13", "links": [{"label": "Lost Cat 漫画", "labelEn": "Lost Cat comic", "url": "https://eternityspring.github.io/ai-explorations/lost-cat-comic/"}, {"label": "The Feed 漫画", "labelEn": "The Feed comic", "url": "https://eternityspring.github.io/ai-explorations/the-feed-comic/"}, {"label": "天台跳舞", "labelEn": "Rooftop dance", "url": "https://eternityspring.github.io/ai-explorations/rooftop-dance-360/"}]}}, {"id": "h3-dials", "name": "H3 Dials", "cat": "style", "desc": "一组挂在主 LoRA 后面的「旋钮」小 LoRA：水墨、阴森、恐惧、打击帧、动作幅度等，可以按时间曲线调强度（ComfyUI-Dials + MAINodes）。", "descEn": "A set of small \"dial\" LoRAs that sit after your main LoRA: ink wash, sinister, dread, impact frame, motion amount and more, with strength curves over time (ComfyUI-Dials + MAINodes).", "url": "https://huggingface.co/MATLOWAI/H3-Dials", "mine": {"tone": "mix", "verdict": "打击帧好用，其余推一下就改一半画面", "verdictEn": "Impact frame works; the rest change half the frame with a small nudge", "points": ["好用：打击帧 impact_frame 打 0.5 秒脉冲、强度 4.5，那半秒变成墨色剪影炸开；有脸部特写时用 3.5。", "能用：ink_wash +1.5～2，sinister +2，dread +1，motion −1。别用：motion +2、arcane_sigils、colour_drain、dramatic_light。", "推一下就改一半画面：安慰剂旋钮推到同样大小，画面相似度也掉到 0.52。", "按时间曲线调强度，每条从 135 秒涨到 255 秒。"], "pointsEn": ["Works: a 0.5 s impact_frame pulse at strength 4.5 turns that half second into an exploding ink silhouette; use 3.5 when there's a facial close-up.", "Usable: ink_wash +1.5–2, sinister +2, dread +1, motion −1. Avoid: motion +2, arcane_sigils, colour_drain, dramatic_light.", "A small nudge changes half the frame: a placebo dial pushed the same amount also dropped similarity to 0.52.", "Strength curves over time raise each clip from 135 s to 255 s."], "date": "2026-11-09", "where": "H100，Pika Flex 6 步，22 条国风 2D", "whereEn": "H100, Pika Flex 6 steps, 22 Chinese-style 2D clips"}}, {"id": "regen2k", "name": "Open-H3-Regenerate-2K 精修 LoRA", "nameEn": "Open-H3-Regenerate-2K refiner LoRA", "cat": "quality", "desc": "英伟达开源的 2K 精修（rank 384 / rank 16），Kijai 有 ComfyUI 版，配 H3 潜空间放大器用。", "descEn": "NVIDIA's open 2K refiner (rank 384 / rank 16), with a ComfyUI build from Kijai, used together with the H3 latent upscaler.", "url": "https://huggingface.co/Efficient-Large-Model/Open-H3-Regenerate-2K", "mine": {"tone": "bad", "verdict": "能出 2K，但会把内容重画一遍", "verdictEn": "Reaches 2K, but redraws the content", "points": ["清晰度是直接放大的 5～8 倍，但默认设置（0.909 起 3 步）把显卡盒上的字全画坏，人脸和饰品被改，各窗口不一致。", "rank 16 + Turbo：每个 124 帧窗口约 970 秒；15 秒一条要 1 小时多，rank 384 或 3 个 LoRA 一起挂会崩。", "有字幕、有固定人设的短剧现在不能直接用。"], "pointsEn": ["5–8× sharper than a plain upscale, but the default (3 steps from 0.909) ruined the text on a GPU box, changed faces and accessories, and windows didn't match each other.", "rank 16 + Turbo: about 970 s per 124-frame window; a 15-second clip takes over an hour, and rank 384 or all 3 LoRAs at once crashes.", "Not usable yet for short dramas with on-screen text or fixed characters."], "date": "2026-10-29", "where": "RTX 4080"}}, {"id": "qwen35-encoder", "name": "Qwen3.5-9B H3 编码器", "nameEn": "Qwen3.5-9B H3 encoder", "cat": "notlora", "desc": "用 Qwen3.5-9B 替换 H3 的文本编码器（投影层 + rank 32 编码器 LoRA），配 ComfyUI-Qwen3.5-H3 节点。", "descEn": "Replaces H3's text encoder with Qwen3.5-9B (projection layer + rank 32 encoder LoRA), via the ComfyUI-Qwen3.5-H3 nodes.", "url": "https://huggingface.co/Alissonerdx/Qwen3.5-9B-Minimax-H3", "mine": {"tone": "bad", "verdict": "做中文口播不值得换", "verdictEn": "Not worth it for Chinese voice-over", "points": ["中文台词明显念糊：原版错字率 0～3%，换上后 26%～73%。", "用时只差不到 3 秒，显存峰值一样（13.5～14.2GiB），只省了约 2GiB 进程内存。"], "pointsEn": ["Chinese lines come out slurred: character error rate 0–3% with the stock encoder, 26–73% with this one.", "Under 3 s difference in time, same peak VRAM (13.5–14.2 GiB); it only saves about 2 GiB of process RAM."], "date": "2026-11-26", "where": "RTX 4080，ref2va + Pika Flex 6 步", "whereEn": "RTX 4080, ref2va + Pika Flex 6 steps"}}, {"id": "p-h3-image", "name": "P-H3-Image LoRA", "cat": "other", "desc": "PrunaAI 的出图 LoRA（约 2GB），套在 H3 FL2VA 上当图像模型用，省下 21GB 的独立模型。", "descEn": "PrunaAI's image LoRA (about 2 GB) that turns H3 FL2VA into an image model, saving the separate 21 GB model.", "url": "https://huggingface.co/PrunaAI/P-H3-Image-Comfy", "mine": {"tone": "mix", "verdict": "能省 21GB，但效果比独立模型差", "verdictEn": "Saves 21 GB, but worse than the standalone model", "points": ["文本编码器、VAE 和扩写模型还是要 P-H3 自己的。", "俯视图 8 张里 0 张是正上方，盲测 5:11 输给独立模型；每张约 13.3 秒。"], "pointsEn": ["Still needs P-H3's own text encoder, VAE and prompt expander.", "0 of 8 top views were truly overhead, and it lost a blind test 5:11 to the standalone model; about 13.3 s per image."], "date": "2026-11-04", "where": "H100", "links": [{"label": "多视角对比 demo", "labelEn": "Multi-view comparison demo", "url": "https://eternityspring.github.io/ai-explorations/p-h3-image-multiview/"}]}}]};
+const DATA = {"source": {"title": "52 Minimax H3 LoRA models for Optimized Video Generation", "url": "https://www.stablediffusiontutorials.com/2026/08/minimax-h3-lora-models.html", "date": "2026-09-05", "fetched": "2026-11-30"}, "updated": "2026-11-30", "cats": [{"id": "accel", "name": "加速", "nameEn": "Speed-up", "intro": "砍步数（20 步 → 2～8 步）。先看底模要求：有的要配专门的底模。加速 LoRA 一般只挂一个，不叠。", "introEn": "Fewer steps (20 → 2–8). Check the base-model requirement first: some need their own base. Use one speed-up LoRA at a time; don't stack them."}, {"id": "camera", "name": "运镜", "nameEn": "Camera", "intro": "推拉摇移、环绕、特殊机位。提示词写不出来的镜头运动，用 LoRA 补。", "introEn": "Push, pull, pan, orbit and unusual rigs: camera moves that prompts alone can't get."}, {"id": "motion", "name": "动作与物理", "nameEn": "Motion & physics", "intro": "人体动作、打斗、快速运动、碰撞坠落这类物理，以及动作控制。", "introEn": "Human motion, fighting, fast action, physics like collisions and falls, and motion control."}, {"id": "character", "name": "角色与人脸", "nameEn": "Characters & faces", "intro": "多视角、换脸、换人、年龄、面部写实和口型。", "introEn": "Multi-view turnarounds, face and character swaps, age, facial realism and lip sync."}, {"id": "style", "name": "风格与特效", "nameEn": "Style & effects", "intro": "动画、复古、像素、胶片等画风，以及情绪、特效类的调节。", "introEn": "Animation, retro, pixel and film looks, plus mood and effect controls."}, {"id": "quality", "name": "画质、格式与音频", "nameEn": "Quality, format & audio", "intro": "锐化、2K 精修、减少穿模、360° / VR180 格式、长视频防崩、ASMR 音频。", "introEn": "Sharpening, 2K refinement, fewer clipping artifacts, 360° / VR180 formats, long-video stability, ASMR audio."}, {"id": "other", "name": "其他用途", "nameEn": "Other uses", "intro": "把 H3 拿去做别的事。", "introEn": "Using H3 for something else."}, {"id": "notlora", "name": "不是 LoRA", "nameEn": "Not a LoRA", "intro": "常被当成 LoRA，其实是适配器、放大器、编码器或单独的底模，装法和 LoRA 不一样。", "introEn": "Often filed as LoRAs, but these are adapters, upscalers, encoders or separate base models, and they install differently."}], "highlights": [{"id": "pika-flex", "tone": "good", "metric": "3.1×", "name": "Pika H3 Flex", "label": "比原版快", "labelEn": "faster than base", "line": "8 秒 720p 一条 328 秒，原版 1009 秒，台词一字不差。加速先装它。", "lineEn": "328 s per 8-second 720p clip vs 1009 s, every line intact. Install this first."}, {"id": "pi-h3", "tone": "mix", "metric": "60s", "name": "pi-H3 · 2 步", "nameEn": "pi-H3 · 2 steps", "label": "出一条 8 秒", "labelEn": "per 8-second clip", "line": "比 Flex 再快 5～6 倍，抽卡、试提示词用；质感偏粗，定稿交给 Flex。", "lineEn": "Another 5–6× faster than Flex. Use it for drafts; leave finals to Flex."}, {"id": "n23", "tone": "bad", "metric": "34GB", "name": "Acc / PTD", "label": "要换的底模", "labelEn": "base model required", "line": "都要未剪枝底模，还比 8 步 Turbo 慢 8～15%。不用换。", "lineEn": "Both need the unpruned base and run 8–15% slower than 8-step Turbo. Skip."}, {"id": "hyperflow", "tone": "bad", "metric": "69s", "name": "HyperFlow", "label": "每一步，最慢", "labelEn": "per step, the slowest", "line": "参数砍半，每步反而比 Flex 和原版都慢。装了 Flex 就不用换。", "lineEn": "Half the parameters, yet slower per step than Flex and the base. No reason to switch."}, {"id": "regen2k", "tone": "bad", "metric": "2K", "name": "Open-H3-Regenerate-2K", "label": "但会重画字和脸", "labelEn": "but redraws text and faces", "line": "清晰度是直接放大的 5～8 倍，有字幕、有固定人设的片子先别用。", "lineEn": "5–8× sharper than a plain upscale. Hold off on anything with text or fixed characters."}, {"id": "h3-dials", "tone": "mix", "metric": "0.52", "name": "H3 Dials", "label": "推一下后的画面相似度", "labelEn": "similarity after a small nudge", "line": "推一下就改一半画面，打击帧好用。风格类一次只加一个。", "lineEn": "A small nudge changes half the frame; the impact frame works. Add style LoRAs one at a time."}], "items": [{"id": "n1", "n": 1, "name": "H3 Licon VBVR LoRA", "cat": "quality", "modes": "I2V", "desc": "用重建的 VBVR 数据训练，减少物体重复、穿模和重叠", "url": "https://huggingface.co/LiconStudio/Minimax-H3-VBVR", "descEn": "Trained on rebuilt VBVR data; cuts duplicated objects, clipping and overlap"}, {"id": "n2", "n": 2, "name": "MiniMax-H3 360° Orbit LoRA", "cat": "camera", "modes": "FL2VA", "desc": "一张照片变成冻结时间的 360° 环绕，最后回到起始帧", "url": "https://huggingface.co/pablodawson/MiniMax-H3-360-Orbit-LoRA", "descEn": "One photo becomes a frozen-time 360° orbit that returns to the first frame"}, {"id": "n3", "n": 3, "name": "MiniMax H3 3D Animation Style LoRA", "cat": "style", "modes": "T2V / I2V", "desc": "3D 动画风格", "params": "人物强度 0.8；动物、奇幻角色、场景 1.0", "url": "https://huggingface.co/SOLRICKS/3D-Animation-Style-MiniMax-H3", "descEn": "3D animation style", "paramsEn": "Strength 0.8 for people; 1.0 for animals, fantasy characters and scenes"}, {"id": "n4", "n": 4, "name": "MiniMax-H3 Anime2Realism", "cat": "style", "modes": "Ref2V", "desc": "动漫图转写实真人，保留姿势、服装、构图和配色", "url": "https://huggingface.co/LiseTY/Minimax-H3-ref2v_Anime_2_Realism", "descEn": "Turns anime images into photoreal live action, keeping pose, clothing, composition and colors"}, {"id": "n5", "n": 5, "name": "MiniMax-H3 Character Swap LoRA", "cat": "character", "modes": "Ref2V", "desc": "给一张参考脸，替换源视频里的人（实验性，训练 1000 步）", "warn": "背景保留比底模好，但动作节奏、表情和硬切还会有点别扭", "url": "https://huggingface.co/akatz-ai/MiniMax-H3-Character-Swap-LoRA", "descEn": "Give it a reference face and it replaces the person in a source video (experimental, 1,000 training steps)", "warnEn": "Keeps the background better than the base, but motion timing, expressions and hard cuts can still feel off"}, {"id": "n6", "n": 6, "name": "TaoMate-H3 3-Step LoRA", "cat": "accel", "desc": "官方 TaoMate-H3 3 步 LoRA 的 ComfyUI 转换版，配原版 TaoMate-H3 模型用", "params": "3 步；480p / 768p / 1080p 都能用", "url": "https://huggingface.co/Robert1212star/TaoMate-H3-3Step-ComfyUI", "descEn": "ComfyUI conversion of the official TaoMate-H3 3-step LoRA; use it with the original TaoMate-H3 model", "paramsEn": "3 steps; works at 480p / 768p / 1080p"}, {"id": "n7", "n": 7, "name": "Kijai's TaoMate-H3 3-Step LoRA", "cat": "accel", "desc": "Kijai 重打包优化的同一个 3 步 LoRA", "params": "3 步", "url": "https://huggingface.co/Kijai/MiniMax-H3_comfy/blob/main/loras/minimax_h3_taomate_3step_lora_avg_rank_19_bf16.safetensors", "descEn": "Kijai's repacked, optimized build of the same 3-step LoRA", "paramsEn": "3 steps"}, {"id": "n8", "n": 8, "name": "10 ErosMax H3 beta5 Turbo LoRA", "cat": "accel", "desc": "配 10Eros_Max_h3_hybrid_beta5 底模用，不是给原版 H3 的（rank 128）", "params": "强度 0.4–0.6，14–16 步，Res_multistep + Simple", "url": "https://huggingface.co/NeuralDreamer/h3ErosMax_beta5_turbo_lora", "descEn": "For the 10Eros_Max_h3_hybrid_beta5 checkpoint, not the stock H3 (rank 128)", "paramsEn": "Strength 0.4–0.6, 14–16 steps, Res_multistep + Simple"}, {"id": "n9", "n": 9, "name": "MiniMax H3 Snorricam LoRA", "cat": "camera", "desc": "绑在身上的 Snorricam 机位效果", "url": "https://huggingface.co/Nebsh/Snorricam_H3_LORA", "descEn": "Body-mounted Snorricam camera look"}, {"id": "n10", "n": 10, "name": "MiniMax-H3 I2V Anime Motion LoRA", "cat": "motion", "modes": "I2V", "desc": "定格风格动漫动作：细微表情、轻柔动作、无缝循环（实验性，训练片段最长 15 秒）", "url": "https://huggingface.co/prithivMLmods/MiniMax-H3-I2V-Anime-Motion-LoRA", "descEn": "Stop-motion-style anime movement: subtle expressions, gentle motion, seamless loops (experimental, clips up to 15 s)"}, {"id": "n11", "n": 11, "name": "Minimax H3 Cinematic LoRA V0.1", "cat": "style", "desc": "写实电影感，适合商业摄影、60 年代胶片、戏剧光", "url": "https://huggingface.co/kirk86413/cinema-h3", "descEn": "Realistic cinematic look for commercial cinematography, 1960s film and dramatic lighting"}, {"id": "n12", "n": 12, "name": "Minimax H3 Age Slider LoRA", "cat": "character", "desc": "用 LoRA 强度调人物看起来的年龄", "url": "https://huggingface.co/Playtime-AI/Minimax_H3-Age_Slider", "descEn": "Sets how old a person looks through LoRA strength"}, {"id": "n13", "n": 13, "name": "Minimax H3 Turnaround LoRA", "cat": "character", "desc": "一张参考图加一句指令，出 5 个依次转过去的一致视角", "url": "https://huggingface.co/matlod/minimax-h3-turnaround", "descEn": "One reference image plus a short instruction gives five consistent views, each turned further"}, {"id": "n14", "n": 14, "name": "MiniMax H3 Retro Toon 70s LoRA", "cat": "style", "desc": "70 年代动画长片风格", "url": "https://huggingface.co/KennethFal/retro-toon-70s-lora-minimax-h3", "descEn": "1970s animated-feature look"}, {"id": "n15", "n": 15, "name": "MiniMax H3 Low Poly retro 3D LoRA", "cat": "style", "desc": "90 年代末主机低多边形 3D，音频保持同步（rank 32）", "url": "https://huggingface.co/KennethFal/low-poly-lora-minimax-h3", "descEn": "Late-90s console low-poly 3D, audio stays in sync (rank 32)"}, {"id": "n16", "n": 16, "name": "MiniMax H3 16Bit Pixel SNES-era LoRA", "cat": "style", "desc": "SNES 时代 16 位像素动画", "url": "https://huggingface.co/KennethFal/16bit-pixel-lora-minimax-h3", "descEn": "SNES-era 16-bit pixel animation"}, {"id": "n17", "n": 17, "name": "MiniMax H3 Viggle LoRA", "cat": "character", "modes": "Ref2VA", "desc": "角色动画、动作迁移、换头", "url": "https://huggingface.co/silveroxides/MiniMax-H3_tests/tree/main/viggle_lora", "descEn": "Character animation, motion transfer and head swap"}, {"id": "n18", "n": 18, "name": "Minimax H3 Natural Face & Speech LoRA", "cat": "character", "modes": "T2V / I2V", "desc": "面部肌肉动作更自然，口型更准，英文说话更清楚", "url": "https://huggingface.co/vpakarinen/natural-face-speech-h3-lora", "descEn": "More natural facial muscle movement, better lip sync, clearer English speech"}, {"id": "n19", "n": 19, "name": "MiniMax H3 FaceSwap LoRA", "cat": "character", "modes": "Ref2VA", "desc": "把参考脸换到参考视频里的人身上，保留身体动作", "url": "https://huggingface.co/UntMods/FaceSwap_MiniMaxH3_REF2VA", "descEn": "Puts a reference face on the person in a reference video, keeping body motion"}, {"id": "n20", "n": 20, "name": "Minimax H3 ASMR Trigger & Audio LoRA", "cat": "quality", "modes": "T2V / I2V", "desc": "轻声耳语和同步的 ASMR 音频", "url": "https://huggingface.co/vpakarinen/asmr-trigger-audio-h3-lora", "descEn": "Soft whispers with synced ASMR audio"}, {"id": "n21", "n": 21, "name": "MiniMax H3 Sharpness LoRA", "cat": "quality", "modes": "Ref2VA / FL2VA", "desc": "用引导 latent 锐化源视频，保持写实（rank 64）", "url": "https://huggingface.co/Alissonerdx/Minimax-H3-ComfyUI", "descEn": "Sharpens a source video with guide latents while keeping it photoreal (rank 64)", "mine": {"tone": "mix", "verdict": "看不出更锐", "verdictEn": "No visible sharpening", "points": ["测的是这个仓库的 LMS Sharp v1.0 r64（minimax_h3_lms_v1.0_r64），放在 Regen2K 的 124 帧小测里。", "加上它看不出更锐；送静音音频时人物表情被改（分不清是 LMS 还是静音造成的）。"], "pointsEn": ["Tested LMS Sharp v1.0 r64 from this repo (minimax_h3_lms_v1.0_r64) in a 124-frame Regen2K run.", "No visible gain in sharpness; with silent audio fed in, facial expressions changed (unclear whether LMS or the silence caused it)."], "date": "2026-10-29", "where": "RTX 4080"}}, {"id": "n22", "n": 22, "name": "Minimax H3 Singularity LoRA", "cat": "style", "desc": "视觉特效，原作者没单独发布，手动提取出来的", "warn": "强度别超过 0.5，否则出瑕疵", "url": "https://huggingface.co/TenStrip/Minimax-h3_Singularity-Lora", "descEn": "Visual effect, extracted by hand because the original developer never released it on its own", "warnEn": "Keep strength at 0.5 or lower, or artifacts appear"}, {"id": "n23", "n": 23, "name": "MiniMax-H3 Acc LoRA（alibaba-pai）", "cat": "accel", "modes": "FL2VA / Ref2VA", "desc": "阿里 PAI 用并行解码蒸馏（PDD）做的加速 LoRA", "url": "https://huggingface.co/alibaba-pai/MiniMax-H3-Acc-LoRAs", "descEn": "Alibaba PAI speed-up LoRA trained with Parallel Decoding Distillation (PDD)", "nameEn": "MiniMax-H3 Acc LoRA (alibaba-pai)", "mine": {"tone": "bad", "verdict": "不用换", "verdictEn": "Not worth switching", "points": ["要未剪枝底模，int8 版也有 34GB，ComfyUI 常用的剪枝版是 21GB。", "速度比当时在用的 8 步 Turbo / DMD-8 还慢 8～15%。", "除非出了剪枝底模的版本或者 ComfyUI 原生支持，否则不用重测。"], "pointsEn": ["Needs the unpruned base: 34 GB even in int8, vs 21 GB for the pruned base most ComfyUI setups use.", "8–15% slower than the 8-step Turbo / DMD-8 LoRAs I was using.", "Not worth retesting unless a pruned-base build or native ComfyUI support appears."], "date": "2026-10-23"}}, {"id": "n24", "n": 24, "name": "MiniMax H3 Equirectangular 360° LoRA", "cat": "quality", "desc": "完整球面 360° 视频，地平线在正中，24 FPS，带原生音频", "url": "https://huggingface.co/shamanic/minimax-h3-equi360-lora", "descEn": "Full spherical 360° video with the horizon at the center, 24 FPS, native audio"}, {"id": "n25", "n": 25, "name": "MiniMax H3 FL2V 8-Step Motion Enhancer LoRA", "cat": "accel", "modes": "FL2V", "desc": "在 LightX2V 8 步 LoRA 基础上做的，针对人体结构和动作", "params": "8 步", "url": "https://huggingface.co/rzgar/minimax-h3_fl2v_8Step_motion_enhancer", "descEn": "Built on the LightX2V 8-step LoRA, tuned for human anatomy and motion", "paramsEn": "8 steps"}, {"id": "n26", "n": 26, "name": "Minimax H3 Semantic Bridge Adapter", "cat": "notlora", "desc": "条件空间适配器（ComfyUI 自定义节点），提升人体结构相关的提示词遵循；用 SenseNova U1.5 当老师蒸馏，推理时不需要 SenseNova。", "descEn": "Conditioning-space adapter (ComfyUI custom node) that improves prompt adherence for human anatomy; distilled with SenseNova U1.5 as a teacher, which isn't needed at inference.", "url": "https://github.com/Speach1sdef178/MiniMax-H3-Semantic-Bridge", "modes": "FL2VA / T2V", "warn": "v1 不支持 Ref2VA；别用来做参考音频唱歌或口型，作者实测发音变差", "warnEn": "v1 doesn't support Ref2VA; don't use it for reference-audio singing or lip sync, where the author saw worse articulation"}, {"id": "n27", "n": 27, "name": "Minimax H3 World Keyboard-Driven LoRA", "cat": "motion", "desc": "首帧加键盘输入，控制角色动作和镜头", "url": "https://huggingface.co/DANNY621/H3-World", "descEn": "A first frame plus keyboard input drives character actions and the camera"}, {"id": "n28", "n": 28, "name": "Minimax H3 Motion Continuity Repair LoRA", "cat": "motion", "desc": "修快速动作：跑、运动、跳舞、打斗、兵器", "url": "https://huggingface.co/JOKER141/MiniMax-H3-General-Motion-Continuity-Repair", "descEn": "Fixes fast action: running, sports, dancing, fighting, weapons"}, {"id": "n29", "n": 29, "name": "MiniMax H3 VR180 Stereoscopic SBS LoRA", "cat": "quality", "desc": "左右眼并排的 VR180 立体视频，24 FPS，带原生音频", "url": "https://huggingface.co/rehan-fal/minimax-h3-vr180-sbs-lora", "descEn": "Side-by-side VR180 stereo video, 24 FPS, native audio"}, {"id": "n30", "n": 30, "name": "MiniMax H3 Human Motion LoRA", "cat": "motion", "modes": "T2V / I2V", "desc": "更好的人体动作", "params": "720×1280，权重 0.4–0.8，15–30 步", "url": "https://huggingface.co/vpakarinen/better-human-motion-h3-lora", "descEn": "Better human motion", "paramsEn": "720×1280, weight 0.4–0.8, 15–30 steps"}, {"id": "n31", "n": 31, "name": "MiniMax H3 Influencer LoRA", "cat": "style", "modes": "T2V / I2V", "desc": "Instagram / TikTok 网红风格", "params": "720×1280，权重 0.75–0.8，15–30 步", "url": "https://huggingface.co/vpakarinen/insta-tiktok-aesthetics-h3-lora", "descEn": "Instagram / TikTok influencer look", "paramsEn": "720×1280, weight 0.75–0.8, 15–30 steps"}, {"id": "n32", "n": 32, "name": "MiniMax H3 Facial Realism CloseUp LoRA", "cat": "character", "desc": "特写的皮肤和微表情细节", "url": "https://huggingface.co/prithivMLmods/MiniMax-H3-Facial-Realism-CloseUp", "descEn": "Close-up skin and micro-expression detail"}, {"id": "n33", "n": 33, "name": "MiniMax H3 VH5Tape VHS LoRA", "cat": "style", "desc": "80 年代电视转录 VHS 录像带质感", "url": "https://huggingface.co/KennethFal/vh5tape-vhs-lora-minimax-h3", "descEn": "1980s broadcast-to-VHS tape look"}, {"id": "n34", "n": 34, "name": "FastH3 Dense 4-Step v1 LoRA", "cat": "accel", "desc": "FastH3-Dense-4-step-v1 的剪枝 ComfyUI 版（Dense，无 VSA）", "params": "4 步，CFG 1，Euler / Simple，video shift 12，audio shift 3", "warn": "4 步时音频可能变差，要音频建议 8 步", "url": "https://huggingface.co/Hippotes/MiniMax-H3-Experiments/tree/main", "descEn": "Pruned ComfyUI build of FastH3-Dense-4-step-v1 (dense, no VSA)", "paramsEn": "4 steps, CFG 1, Euler / Simple, video shift 12, audio shift 3", "warnEn": "Audio may suffer at 4 steps; use 8 steps if audio matters"}, {"id": "n35", "n": 35, "name": "Minimax H3 STUDIO 1939 Animation LoRA", "cat": "style", "desc": "30 年代水粉背景老动画", "url": "https://huggingface.co/lovis93/studio-1939-old-animation-lora-minimax-h3", "descEn": "1930s animation with gouache backgrounds"}, {"id": "n36", "n": 36, "name": "MiniMax-H3 with Z-Image-native", "cat": "notlora", "desc": "模型变体，套用 Z-Image 的空间注意力；有 4-bit 版省显存", "url": "https://huggingface.co/joeygambino/MiniMax-H3-x-Z-Image-native", "descEn": "Model variant using Z-Image's spatial attention; 4-bit builds save VRAM"}, {"id": "n37", "n": 37, "name": "MiniMax H3 Turbo Sparse Linear Attention LoRA", "cat": "accel", "desc": "LightX2V，注意力 85% 稀疏", "params": "RTX 5090 上约快 2.5 倍", "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo-SLA", "descEn": "LightX2V, 85% attention sparsity", "paramsEn": "About 2.5× faster on an RTX 5090"}, {"id": "n38", "n": 38, "name": "MiniMax H3 Turbo 4-Step V1.1 LoRA", "cat": "accel", "desc": "LightX2V 出品", "params": "4 步", "url": "https://huggingface.co/lightx2v/Minimax-h3-Turbo", "descEn": "From LightX2V", "paramsEn": "4 steps", "mine": {"tone": "used", "verdict": "Pika Flex 之前的默认加速", "verdictEn": "My default speed-up before Pika Flex", "points": ["同一个仓库的 8 步 v1.1（768p）是我换 Pika Flex 之前的默认，H3 FaceRefine 修脸工作流和天台跳舞 demo 都用它。", "4 步 v1.2 只在 Open-H3-Regenerate-2K 的诊断里单独挂过：39 帧 2K 149 秒，干净、字对、构图保住，但人换了。", "没有单独和原版做过速度、质量对照。"], "pointsEn": ["The 8-step v1.1 (768p) from the same repo was my default before Pika Flex; the H3 FaceRefine workflow and the rooftop dance demo both use it.", "The 4-step v1.2 was only used on its own while diagnosing Open-H3-Regenerate-2K: 149 s for 39 frames at 2K, clean, text intact, framing kept, but the person changed.", "No standalone speed or quality comparison against the base."], "date": "2026-10", "links": [{"label": "天台跳舞 demo", "labelEn": "Rooftop dance demo", "url": "https://eternityspring.github.io/ai-explorations/rooftop-dance-360/"}]}}, {"id": "n39", "n": 39, "name": "MiniMax-H3 Looping Sketch Anime LoRA", "cat": "style", "desc": "手绘动漫草稿风循环动画", "url": "https://huggingface.co/Inner-Reflections/MiniMax-H3-Looping-Sketch-Anime", "descEn": "Looping hand-drawn anime sketch style"}, {"id": "n40", "n": 40, "name": "Minimax H3 + Krea 2 Style LoRA", "cat": "style", "modes": "主要 T2V", "desc": "Krea 2 风格（实验性）", "url": "https://huggingface.co/TenStrip/Krea2-H3-Style-Lora", "descEn": "Krea 2-inspired look (experimental)", "modesEn": "Mostly T2V"}, {"id": "n41", "n": 41, "name": "MiniMax H3 RAVEN Streaming LoRA", "cat": "quality", "desc": "流式长视频外推，减少越往后越崩", "url": "https://huggingface.co/mvp-lab/MiniMax-H3-RAVEN-Streaming-LoRA", "descEn": "Streaming long-video extrapolation that degrades less over time"}, {"id": "n42", "n": 42, "name": "MiniMax-H3 Prompt Rewriter LoRA 8B", "cat": "notlora", "desc": "LightX2V 的 8B 提示词扩写适配器，短想法扩成详细提示词", "url": "https://huggingface.co/lightx2v/MiniMax-H3-Prompt-Rewriter-LoRA-8B", "descEn": "LightX2V's 8B prompt-expansion adapter: turns short ideas into detailed prompts"}, {"id": "n43", "n": 43, "name": "Wan2.2 + Minimax H3 Motion LoRA", "cat": "motion", "desc": "把 Wan2.2 的动作能力搬到 H3", "url": "https://huggingface.co/TenStrip/Wan2.2_H3_Motion_Lora", "descEn": "Brings Wan2.2's motion to H3"}, {"id": "n44", "n": 44, "name": "MiniMax H3 Wushu Action LoRA", "cat": "motion", "desc": "武术动作：拳、腿、棍", "url": "https://huggingface.co/Jojocodex/minimax-h3-wushu-action-lora", "descEn": "Martial arts: punches, kicks, staff work"}, {"id": "n45", "n": 45, "name": "MiniMax H3 Camera Motion LoRA", "cat": "camera", "desc": "推、拉、摇、移、环绕、手持", "url": "https://huggingface.co/Jojocodex/minimax-h3-Camera-Motion-lora", "descEn": "Push, pull, pan, tilt, orbit and handheld"}, {"id": "n46", "n": 46, "name": "MiniMax H3 Spatial Physics LoRA", "cat": "motion", "desc": "碰撞、堆叠、坠落、遮挡", "url": "https://huggingface.co/Jojocodex/minimax-h3-spatial-physics-lora", "descEn": "Collisions, stacking, falling and occlusion"}, {"id": "n47", "n": 47, "name": "MiniMax H3 Latent Upscaler", "cat": "notlora", "desc": "latent 放大器，约 8 万对视频和图片训练，在 24 通道 VAE latent 上放大并保持时序", "url": "https://huggingface.co/LBH-123-AI/Minimax_h3_latent_Upscaler", "descEn": "Latent upscaler trained on about 80,000 video and image pairs; upscales 24-channel VAE latents and keeps temporal structure", "mine": {"tone": "used", "verdict": "在 Regen2K 配方里用过", "verdictEn": "Used as part of the Regen2K recipe", "points": ["作为 Open-H3-Regenerate-2K 配方的一环用过，没单独评。整套配方的结论见「画质」里的 Regen2K 条目。"], "pointsEn": ["Used as one piece of the Open-H3-Regenerate-2K recipe, not evaluated on its own. See the Regen2K entry under Quality for the full result."], "date": "2026-10-29"}}, {"id": "n48", "n": 48, "name": "MiniMax-H3 Anime Line Art Colorization LoRA", "cat": "style", "desc": "动漫线稿进，上色动画出（DiffSynth-Studio）", "url": "https://huggingface.co/DiffSynth-Studio/MiniMax-H3-LoRA-LineartAnime", "descEn": "Anime line art in, colored animation out (DiffSynth-Studio)"}, {"id": "n49", "n": 49, "name": "10 Eros MiniMax H3", "cat": "notlora", "desc": "底模，混合了 LTX 2.3 和 Wan 2.2 的特点，I2V / 参考工作流不挂额外 LoRA 直接用", "url": "https://huggingface.co/TenStrip/10Eros-Max", "descEn": "Base model mixing traits of LTX 2.3 and Wan 2.2, meant for I2V / reference workflows without extra LoRAs"}, {"id": "n50", "n": 50, "name": "MiniMax H3 Realism People LoRA", "cat": "character", "desc": "人物写实：面部细节、皮肤质感、手势、电影光（fal）", "url": "https://huggingface.co/fal/MiniMax-H3-Realism-People-LoRA", "descEn": "Realistic people: facial detail, skin texture, gestures, film lighting (fal)"}, {"id": "n51", "n": 51, "name": "MiniMax H3 Acceleration LoRA（joyfox）", "cat": "accel", "modes": "T2V / I2V", "desc": "固定 4 步 Euler", "params": "4 步", "url": "https://huggingface.co/joyfox/MiniMax-H3-Turbo", "descEn": "Fixed 4-step Euler", "paramsEn": "4 steps", "nameEn": "MiniMax H3 Acceleration LoRA (joyfox)"}, {"id": "n52", "n": 52, "name": "MiniMax-H3 Audio-Video Acceleration LoRA", "cat": "accel", "desc": "标准 20 NFE 降到固定 8 NFE Euler，保留立体声和音画同步", "params": "8 NFE", "url": "https://huggingface.co/tutututututu/Tutu-MiniMax-H3-AudioVideo-20to8-NFE-LoRA", "descEn": "Cuts the standard 20 NFE to a fixed 8-NFE Euler run, keeping stereo audio and sync", "paramsEn": "8 NFE"}, {"id": "pika-flex", "name": "Pika H3 Flex（FL2VA）", "nameEn": "Pika H3 Flex (FL2VA)", "cat": "accel", "modes": "FL2VA / T2V", "desc": "Pika 在 H3 上后训练的 6 步 LoRA，出带声音的视频。Comfy-Org 有重打包的 ComfyUI 版（pika_h3_flex_fl2va_v1_bf16，1.96GB），直接挂在官方剪枝 int8 底模上。", "descEn": "Pika's 6-step LoRA post-trained on H3, making video with sound. Comfy-Org has a ComfyUI repack (pika_h3_flex_fl2va_v1_bf16, 1.96 GB) that loads straight onto the official pruned int8 base.", "params": "6 步，lcm，CFG 1，强度 1.0，sigma 列表按官方，不要再叠 Turbo", "paramsEn": "6 steps, lcm, CFG 1, strength 1.0, official sigma list, don't stack another Turbo LoRA", "url": "https://github.com/Pika-Labs/Pika-H3-Flex", "mine": {"tone": "good", "verdict": "最值得装，现在定稿默认用它", "verdictEn": "The one to install; my default for finals", "points": ["8 秒 1280×736：Flex 327～330 秒，原版 20 步 1008～1011 秒，快 3.1 倍。每步耗时一样（约 49 秒），快全靠步数少。", "两组对白 6 句台词，两边转写一字不差，切点都在 ±0.25 秒内，画面更清楚。", "黏土定格会被做成光滑的 3D 模型，手作感没了，这类风格先用原版。", "再叠 SageAttention：8 秒 720p 约 176 秒，比不开快 1.9 倍。"], "pointsEn": ["8 s at 1280×736: Flex 327–330 s vs 1008–1011 s for the 20-step base, 3.1× faster. Each step takes the same ~49 s; the gain is all from fewer steps.", "Across 6 dialogue lines, transcripts matched the script on both sides, cuts landed within ±0.25 s, and the picture was sharper.", "Clay stop-motion turns into smooth 3D models and loses the handmade feel; use the base for that kind of look.", "Add SageAttention and an 8-second 720p clip takes about 176 s, 1.9× faster again."], "date": "2026-11-01", "where": "RTX 4080", "links": [{"label": "完整对比 demo", "labelEn": "Full comparison demo", "url": "https://eternityspring.github.io/ai-explorations/pika-h3-flex/"}]}}, {"id": "pika-flex-ref2va", "name": "Pika H3 Flex（Ref2VA）", "nameEn": "Pika H3 Flex (Ref2VA)", "cat": "accel", "modes": "Ref2VA", "desc": "Flex 的参考生视频版，Comfy-Org 重打包（pika_h3_flex_ref2va_v1_bf16），配 ref2va 剪枝 int8 底模。", "descEn": "The reference-to-video version of Flex, repacked by Comfy-Org (pika_h3_flex_ref2va_v1_bf16), used with the pruned int8 ref2va base.", "params": "6 步，lcm", "paramsEn": "6 steps, lcm", "url": "https://huggingface.co/Comfy-Org/MiniMax-H3", "mine": {"tone": "used", "verdict": "快 2.8 倍，但 ref2va 模式人物不稳", "verdictEn": "2.8× faster, but characters drift in ref2va mode", "points": ["H100 上生成 304.7 秒，同条件 ref2va 20 步 844.3 秒。", "参考生视频模式人物不如首帧图生视频稳，还慢约 16%，对话近景多的段落别用。", "15 秒 ref2va 开 SageAttention 会崩，换 comfy kitchen INT8 注意力。"], "pointsEn": ["304.7 s on an H100 vs 844.3 s for 20-step ref2va under the same settings.", "Reference-to-video keeps characters less steady than first-frame image-to-video and is about 16% slower; avoid it for dialogue-heavy close-ups.", "15-second ref2va crashes with SageAttention; switch to comfy kitchen INT8 attention."], "date": "2026-11"}}, {"id": "pi-h3", "name": "pi-H3（2 步 / 4 步适配器）", "nameEn": "pi-H3 (2-step / 4-step adapters)", "cat": "accel", "modes": "FL2VA", "desc": "蒸馏到 2～4 步的适配器，配 ComfyUI-piFlow 插件用。默认 2 步 + DWD + sol 稀疏注意力。", "descEn": "Adapters distilled to 2–4 steps, used through the ComfyUI-piFlow plugin. Default: 2 steps + DWD + sol sparse attention.", "params": "2 步；显存峰值 13.5～14GB", "paramsEn": "2 steps; peak VRAM 13.5–14 GB", "url": "https://github.com/Lakonik/ComfyUI-piFlow", "mine": {"tone": "mix", "verdict": "抽卡神器，定稿别用", "verdictEn": "Great for drafts, not for finals", "points": ["8 秒 192 帧 1280×736：pi 2 步 60 秒，Pika Flex 366 秒，快 5～6 倍。", "整部 9 条短剧：pi 2 步合计 768 秒，Flex 6144 秒，台词同样准。", "写实镜头和首帧一致性略降（0.90 → 0.84），动得更多、质感偏粗，纯文生视频会冒出提示词没要的人声。", "4 步比 2 步慢 40%，人物一致性不比 2 步好；sol 稀疏在 4080 上快一倍。"], "pointsEn": ["8 s, 192 frames at 1280×736: pi 2-step 60 s vs Pika Flex 366 s, 5–6× faster.", "A whole 9-clip short drama: 768 s with pi 2-step vs 6144 s with Flex, dialogue just as accurate.", "Realistic shots drift a bit from the first frame (0.90 → 0.84), move more and look rougher; pure text-to-video adds voices the prompt didn't ask for.", "4 steps is 40% slower than 2 and no better at keeping characters; sol sparse attention doubles speed on a 4080."], "date": "2026-11-22", "where": "RTX 4080"}}, {"id": "ptd", "name": "MiniMax-H3 PTD LoRAs（taobao-content-ai）", "nameEn": "MiniMax-H3 PTD LoRAs (taobao-content-ai)", "cat": "accel", "desc": "淘宝内容 AI 的加速 LoRA，有 4 步等版本。", "descEn": "Speed-up LoRAs from Taobao Content AI, including a 4-step version.", "url": "https://huggingface.co/taobao-content-ai/MiniMax-H3-PTD-LoRAs", "mine": {"tone": "bad", "verdict": "不用换", "verdictEn": "Not worth switching", "points": ["和 Acc 一样要 34GB 的未剪枝底模，比 8 步 Turbo / DMD-8 慢 8～15%。", "只有 4 步版快了约 40%，但台词出了错字，环境声也偏小。"], "pointsEn": ["Like Acc, needs the 34 GB unpruned base and ran 8–15% slower than the 8-step Turbo / DMD-8 LoRAs.", "Only the 4-step version was faster (about 40%), but it got dialogue words wrong and ambient sound came out too quiet."], "date": "2026-10-23"}}, {"id": "hyperflow", "name": "HyperFlow H3 Flash", "cat": "notlora", "desc": "参数砍半的压缩版 H3 transformer（GGUF Q4_K_M 9GB），6 步出片，省显存和内存。", "descEn": "A compressed H3 transformer with less than half the parameters (GGUF Q4_K_M, 9 GB), 6 steps, lighter on VRAM and RAM.", "params": "6 步", "paramsEn": "6 steps", "url": "https://huggingface.co/VideoRebirthAI/hyperflow-h3-flash", "mine": {"tone": "bad", "verdict": "装了 Flex 就不用换", "verdictEn": "No reason to switch if you have Flex", "points": ["8 秒 1344×768：HyperFlow 450～451 秒，Flex 417～418 秒，原版 1282～1294 秒。", "每步反而最慢（69.1 秒，Flex 64.5 秒），尾帧没 Flex 准，声音低 9～13 dB。", "提示词写的第 2、3 镜只隔 2 秒时会合成一镜。"], "pointsEn": ["8 s at 1344×768: HyperFlow 450–451 s, Flex 417–418 s, base 1282–1294 s.", "Slowest per step (69.1 s vs 64.5 s for Flex), less accurate last frame, audio 9–13 dB quieter.", "When shots 2 and 3 in the prompt were only 2 s apart, it merged them into one."], "date": "2026-11-07", "where": "RTX 4080"}}, {"id": "orb360", "name": "ORB360 LoRA（step 1500）", "nameEn": "ORB360 LoRA (step 1500)", "cat": "camera", "modes": "Ref2VA", "desc": "环绕 360° 运镜：一张图转一圈回到原图。和首尾帧版的 MiniMax-H3 360° Orbit LoRA 不是同一个。", "descEn": "360° orbit camera: one image circles all the way back to itself. Not the same as the first/last-frame MiniMax-H3 360° Orbit LoRA.", "params": "1024×768，124 帧，20 步", "paramsEn": "1024×768, 124 frames, 20 steps", "mine": {"tone": "mix", "verdict": "人物和漫画格能转，大片空地会翻车", "verdictEn": "Works on people and comic panels, fails on wide open ground", "points": ["漫画每一格都能绕一圈回到原图，双人格也能一起转。", "大片平地是弱点：网球场 4 次里 3 次镜头升到头顶、画面翻倒；空地 2 个种子 1 个成功。", "官方提示词会把室内背景补成户外，给每格写清 360° 环境后修好。", "和 Qwen Image 2.1 换视角对比：Qwen 42 张里只有 1 张真换了机位，ORB360 14 个角度全是新机位。"], "pointsEn": ["Every comic panel orbited back to the original, including two-person panels.", "Wide flat ground is the weak spot: on a tennis court the camera rose overhead and flipped in 3 of 4 tries; on an empty rooftop 1 of 2 seeds worked.", "The official prompt fills indoor backgrounds with outdoor scenery; spelling out the full 360° surroundings per panel fixed it.", "Against Qwen Image 2.1 view changes: only 1 of Qwen's 42 images actually moved the camera, while all 14 ORB360 angles were new viewpoints."], "date": "2026-10-11 ~ 10-13", "links": [{"label": "Lost Cat 漫画", "labelEn": "Lost Cat comic", "url": "https://eternityspring.github.io/ai-explorations/lost-cat-comic/"}, {"label": "The Feed 漫画", "labelEn": "The Feed comic", "url": "https://eternityspring.github.io/ai-explorations/the-feed-comic/"}, {"label": "天台跳舞", "labelEn": "Rooftop dance", "url": "https://eternityspring.github.io/ai-explorations/rooftop-dance-360/"}]}}, {"id": "h3-dials", "name": "H3 Dials", "cat": "style", "desc": "一组挂在主 LoRA 后面的「旋钮」小 LoRA：水墨、阴森、恐惧、打击帧、动作幅度等，可以按时间曲线调强度（ComfyUI-Dials + MAINodes）。", "descEn": "A set of small \"dial\" LoRAs that sit after your main LoRA: ink wash, sinister, dread, impact frame, motion amount and more, with strength curves over time (ComfyUI-Dials + MAINodes).", "url": "https://huggingface.co/MATLOWAI/H3-Dials", "mine": {"tone": "mix", "verdict": "打击帧好用，其余推一下就改一半画面", "verdictEn": "Impact frame works; the rest change half the frame with a small nudge", "points": ["好用：打击帧 impact_frame 打 0.5 秒脉冲、强度 4.5，那半秒变成墨色剪影炸开；有脸部特写时用 3.5。", "能用：ink_wash +1.5～2，sinister +2，dread +1，motion −1。别用：motion +2、arcane_sigils、colour_drain、dramatic_light。", "推一下就改一半画面：安慰剂旋钮推到同样大小，画面相似度也掉到 0.52。", "按时间曲线调强度，每条从 135 秒涨到 255 秒。"], "pointsEn": ["Works: a 0.5 s impact_frame pulse at strength 4.5 turns that half second into an exploding ink silhouette; use 3.5 when there's a facial close-up.", "Usable: ink_wash +1.5–2, sinister +2, dread +1, motion −1. Avoid: motion +2, arcane_sigils, colour_drain, dramatic_light.", "A small nudge changes half the frame: a placebo dial pushed the same amount also dropped similarity to 0.52.", "Strength curves over time raise each clip from 135 s to 255 s."], "date": "2026-11-09", "where": "H100，Pika Flex 6 步，22 条国风 2D", "whereEn": "H100, Pika Flex 6 steps, 22 Chinese-style 2D clips"}}, {"id": "regen2k", "name": "Open-H3-Regenerate-2K 精修 LoRA", "nameEn": "Open-H3-Regenerate-2K refiner LoRA", "cat": "quality", "desc": "英伟达开源的 2K 精修（rank 384 / rank 16），Kijai 有 ComfyUI 版，配 H3 潜空间放大器用。", "descEn": "NVIDIA's open 2K refiner (rank 384 / rank 16), with a ComfyUI build from Kijai, used together with the H3 latent upscaler.", "url": "https://huggingface.co/Efficient-Large-Model/Open-H3-Regenerate-2K", "mine": {"tone": "bad", "verdict": "能出 2K，但会把内容重画一遍", "verdictEn": "Reaches 2K, but redraws the content", "points": ["清晰度是直接放大的 5～8 倍，但默认设置（0.909 起 3 步）把显卡盒上的字全画坏，人脸和饰品被改，各窗口不一致。", "rank 16 + Turbo：每个 124 帧窗口约 970 秒；15 秒一条要 1 小时多，rank 384 或 3 个 LoRA 一起挂会崩。", "有字幕、有固定人设的短剧现在不能直接用。"], "pointsEn": ["5–8× sharper than a plain upscale, but the default (3 steps from 0.909) ruined the text on a GPU box, changed faces and accessories, and windows didn't match each other.", "rank 16 + Turbo: about 970 s per 124-frame window; a 15-second clip takes over an hour, and rank 384 or all 3 LoRAs at once crashes.", "Not usable yet for short dramas with on-screen text or fixed characters."], "date": "2026-10-29", "where": "RTX 4080"}}, {"id": "qwen35-encoder", "name": "Qwen3.5-9B H3 编码器", "nameEn": "Qwen3.5-9B H3 encoder", "cat": "notlora", "desc": "用 Qwen3.5-9B 替换 H3 的文本编码器（投影层 + rank 32 编码器 LoRA），配 ComfyUI-Qwen3.5-H3 节点。", "descEn": "Replaces H3's text encoder with Qwen3.5-9B (projection layer + rank 32 encoder LoRA), via the ComfyUI-Qwen3.5-H3 nodes.", "url": "https://huggingface.co/Alissonerdx/Qwen3.5-9B-Minimax-H3", "mine": {"tone": "bad", "verdict": "做中文口播不值得换", "verdictEn": "Not worth it for Chinese voice-over", "points": ["中文台词明显念糊：原版错字率 0～3%，换上后 26%～73%。", "用时只差不到 3 秒，显存峰值一样（13.5～14.2GiB），只省了约 2GiB 进程内存。"], "pointsEn": ["Chinese lines come out slurred: character error rate 0–3% with the stock encoder, 26–73% with this one.", "Under 3 s difference in time, same peak VRAM (13.5–14.2 GiB); it only saves about 2 GiB of process RAM."], "date": "2026-11-26", "where": "RTX 4080，ref2va + Pika Flex 6 步", "whereEn": "RTX 4080, ref2va + Pika Flex 6 steps"}}, {"id": "p-h3-image", "name": "P-H3-Image LoRA", "cat": "other", "desc": "PrunaAI 的出图 LoRA（约 2GB），套在 H3 FL2VA 上当图像模型用，省下 21GB 的独立模型。", "descEn": "PrunaAI's image LoRA (about 2 GB) that turns H3 FL2VA into an image model, saving the separate 21 GB model.", "url": "https://huggingface.co/PrunaAI/P-H3-Image-Comfy", "mine": {"tone": "mix", "verdict": "能省 21GB，但效果比独立模型差", "verdictEn": "Saves 21 GB, but worse than the standalone model", "points": ["文本编码器、VAE 和扩写模型还是要 P-H3 自己的。", "俯视图 8 张里 0 张是正上方，盲测 5:11 输给独立模型；每张约 13.3 秒。"], "pointsEn": ["Still needs P-H3's own text encoder, VAE and prompt expander.", "0 of 8 top views were truly overhead, and it lost a blind test 5:11 to the standalone model; about 13.3 s per image."], "date": "2026-11-04", "where": "H100", "links": [{"label": "多视角对比 demo", "labelEn": "Multi-view comparison demo", "url": "https://eternityspring.github.io/ai-explorations/p-h3-image-multiview/"}]}}]};
 
 const UI = {
   zh: {
     title: 'MiniMax H3 LoRA 导航',
-    sub: (src, nPage, nExtra, nTested) => `标了「实测」「用过」的 ${nTested} 条是我自己跑过的（大多在一张 RTX 4080 上，少数在租的 H100 上），结论和耗时都是实测数字。`,
-    tiles: ['条收录', '条加速类', '条我跑过', '条其实不是 LoRA'],
-    picks: '先看结论',
+    eyebrow: '<b>AI 探索笔记</b> · 实测导航',
+    h1: 'MiniMax H3<span class="l2"><em>LoRA</em> 导航</span>',
+    lede: (n, t) => `<b>${n} 个</b> LoRA 和附加件，按用途分好类。其中 <b>${t} 个</b>我在 RTX 4080 / H100 上亲自跑过——结论和耗时，全是实测。`,
+    byline: (u) => `by <a href="https://x.com/eternityspring" target="_blank" rel="noopener">@eternityspring</a> · 更新于 ${u}`,
+    stats: ['个收录', '个加速', '个实测过', '个其实不是 LoRA'],
+    boardTitle: '实测结论',
+    boardHint: '点卡片看详细数据',
+    go: '看详情 →',
     search: '搜名字、用途、参数……',
-    onlyMine: '只看我跑过的',
+    onlyMine: '只看实测过的',
     all: '全部',
-    count: (n) => `${n} 条`,
+    count: (n) => `${n} 个`,
     empty: '没有匹配的条目。',
     params: '参数',
     nolink: '没有公开下载地址',
-    tones: { good: '实测 · 推荐', mix: '实测 · 看场景', bad: '实测 · 不推荐', used: '用过' },
+    tones: { good: '推荐', mix: '看场景', bad: '不推荐', used: '用过' },
     howto: `<h2>怎么装</h2><ol>
       <li>到 Hugging Face 仓库下载 <code>.safetensors</code>，放进 <code>ComfyUI/models/loras</code>。</li>
-      <li>优先用仓库给的工作流。没给的话，在 Load Diffusion Model（GGUF 底模是 UNet Loader）之后、KSampler 之前加一个 Load LoRA 节点。</li>
-      <li>先看底模要求：有的要配专门的底模（比如 10Eros Turbo 配 10Eros 底模，Acc / PTD 要未剪枝底模），不是挂上就能用。</li>
-      <li>加速 LoRA 之间一般不叠：步数和采样器按各自说明来，混着挂容易出问题。</li></ol>`,
-    foot: (src, date, fetched, updated) => `部分条目参考了 ${src} 的 LoRA 列表。各条目的实际效果以作者的仓库为准。整理和实测结论： <a href="https://x.com/eternityspring" target="_blank" rel="noopener">@eternityspring</a> ，更新于 ${updated}。`,
+      <li>优先用仓库给的工作流；没给的话，在 Load Diffusion Model（GGUF 用 UNet Loader）之后、KSampler 之前加 Load LoRA。</li>
+      <li>先看底模要求：10Eros Turbo 要配 10Eros 底模，Acc / PTD 要未剪枝底模，不是挂上就能用。</li>
+      <li>加速 LoRA 一次只挂一个：步数和采样器按各自说明来，混着挂容易出问题。</li></ol>`,
+    foot: (src) => `部分条目参考了 ${src} 的 LoRA 列表。各条目的实际效果以作者的仓库为准。`,
   },
   en: {
     title: 'MiniMax H3 LoRA Guide',
-    sub: (src, nPage, nExtra, nTested) => `The ${nTested} marked "Tested" or "Used" are ones I ran myself (mostly on one RTX 4080, a few on a rented H100); every verdict and timing comes from those runs.`,
-    tiles: ['entries', 'speed-ups', 'I ran myself', 'aren’t LoRAs'],
-    picks: 'Start here',
+    eyebrow: '<b>AI Explorations</b> · Field-tested guide',
+    h1: 'MiniMax H3<span class="l2"><em>LoRA</em> Guide</span>',
+    lede: (n, t) => `<b>${n}</b> LoRAs and add-ons, sorted by what they do. <b>${t}</b> of them I ran myself on an RTX 4080 or H100 — every verdict and timing is measured.`,
+    byline: (u) => `by <a href="https://x.com/eternityspring" target="_blank" rel="noopener">@eternityspring</a> · updated ${u}`,
+    stats: ['entries', 'speed-ups', 'field-tested', 'aren’t LoRAs'],
+    boardTitle: 'Verdicts',
+    boardHint: 'Click a card for the numbers',
+    go: 'Details →',
     search: 'Search names, uses, settings…',
-    onlyMine: 'Only ones I ran',
+    onlyMine: 'Tested only',
     all: 'All',
     count: (n) => `${n}`,
     empty: 'Nothing matches.',
     params: 'Settings',
     nolink: 'No public download',
-    tones: { good: 'Tested · Recommended', mix: 'Tested · Depends', bad: 'Tested · Skip', used: 'Used' },
+    tones: { good: 'Recommended', mix: 'Depends', bad: 'Skip', used: 'Used' },
     howto: `<h2>Installing</h2><ol>
       <li>Download the <code>.safetensors</code> from the Hugging Face repo into <code>ComfyUI/models/loras</code>.</li>
-      <li>Use the repo's own workflow if it has one. Otherwise add a Load LoRA node after Load Diffusion Model (UNet Loader for GGUF bases) and before the KSampler.</li>
-      <li>Check the base-model requirement first: some need a specific base (10Eros Turbo needs the 10Eros base; Acc / PTD need the unpruned base).</li>
-      <li>Don't stack speed-up LoRAs: follow each one's steps and sampler; mixing them tends to break things.</li></ol>`,
-    foot: (src, date, fetched, updated) => `Some entries draw on the LoRA list at ${src}. Check each author's repo for real quality. Compiled and tested by <a href="https://x.com/eternityspring" target="_blank" rel="noopener">@eternityspring</a>, updated ${updated}.`,
+      <li>Use the repo's workflow if it has one; otherwise add Load LoRA after Load Diffusion Model (UNet Loader for GGUF) and before the KSampler.</li>
+      <li>Check the base model first: 10Eros Turbo needs the 10Eros base; Acc / PTD need the unpruned base.</li>
+      <li>One speed-up LoRA at a time: follow its steps and sampler; mixing them tends to break things.</li></ol>`,
+    foot: (src) => `Some entries draw on the LoRA list at ${src}. Check each author's repo for real quality.`,
   },
 };
 
 const CATS = DATA.cats;
 const items = DATA.items;
+const byId = Object.fromEntries(items.map((x) => [x.id, x]));
 const $ = (s) => document.querySelector(s);
 const esc = (s) => String(s ?? '').replace(/[&<>"]/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 let lang = document.documentElement.dataset.lang === 'zh' ? 'zh' : 'en';
 const T = () => UI[lang];
-const L = (o, k) => (lang === 'en' && o[k + 'En']) || o[k];   // 取当前语言的字段，英文缺了回落中文
+const L = (o, k) => (lang === 'en' && o[k + 'En']) || o[k];   // 当前语言的字段，英文缺了回落中文
 const Ls = (o, k) => (lang === 'en' && o[k + 'En']) || o[k] || [];
 
 const nTested = items.filter((x) => x.mine).length;
-const nPage = items.filter((x) => x.n).length;
-const nExtra = items.filter((x) => !x.n).length;
 const count = (cat) => items.filter((x) => x.cat === cat).length;
-
 const state = { cat: 'all', q: '', mine: false, open: new Set() };
 
 const ICON_HF = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="7" fill="#FFD21E"/><circle cx="5.6" cy="6.8" r="1" fill="#3a3b45"/><circle cx="10.4" cy="6.8" r="1" fill="#3a3b45"/><path d="M5 9.6c.8 1.4 1.8 2 3 2s2.2-.6 3-2" stroke="#3a3b45" stroke-width="1.1" fill="none" stroke-linecap="round"/></svg>';
 const ICON_GH = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>';
-const ICON_PLAY = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4 2.5v11l9-5.5z"/></svg>';
+const ICON_PLAY = '<svg class="ico" viewBox="0 0 16 16" aria-hidden="true"><path fill="currentColor" d="M4.5 2.8v10.4L13 8z"/></svg>';
+
+const toneTag = (tone) => `<span class="tone t-${tone}">${T().tones[tone] || T().tones.used}</span>`;
 
 function hostBtn(url) {
   const gh = url.includes('github.com');
-  return `<a class="btn primary" href="${esc(url)}" target="_blank" rel="noopener">${gh ? ICON_GH : ICON_HF}${gh ? 'GitHub' : 'Hugging Face'}<span class="arr">↗</span></a>`;
+  return `<a class="btn" href="${esc(url)}" target="_blank" rel="noopener">${gh ? ICON_GH : ICON_HF}${gh ? 'GitHub' : 'Hugging Face'}<span class="arr">↗</span></a>`;
 }
 
 function renderStatic() {
   const t = T();
-  const srcLink = `<a href="${esc(DATA.source.url)}" target="_blank" rel="noopener">${esc(DATA.source.title)}</a>`;
   document.title = t.title;
-  $('#title').textContent = t.title;
-  $('#sub').innerHTML = t.sub(srcLink, nPage, nExtra, nTested);
-  $('#picks').innerHTML = `<h3>${t.picks}</h3><ul>${DATA.picks.map((p) => `<li>${p[lang === 'en' ? 1 : 0]}</li>`).join('')}</ul>`;
+  $('#eyebrow').innerHTML = t.eyebrow;
+  $('#title').innerHTML = t.h1;
+  $('#lede').innerHTML = t.lede(items.length, nTested);
+  $('#byline').innerHTML = t.byline(esc(DATA.updated));
+  $('#boardTitle').textContent = t.boardTitle;
+  $('#boardHint').textContent = t.boardHint;
+  $('#board').innerHTML = DATA.highlights.map((h) => `
+    <button class="hl t-${h.tone}" data-jump="${esc(h.id)}">
+      <div class="hl-top"><span class="hl-name">${esc(L(h, 'name'))}</span>${toneTag(h.tone)}</div>
+      <div><div class="hl-metric">${esc(h.metric)}</div><div class="hl-label">${esc(L(h, 'label'))}</div></div>
+      <p class="hl-line">${esc(L(h, 'line'))}</p>
+      <span class="hl-go">${t.go}</span>
+    </button>`).join('');
   $('#q').placeholder = t.search;
   $('#q').setAttribute('aria-label', t.search);
-  $('#onlyMine').textContent = t.onlyMine;
+  $('#onlyMineText').textContent = t.onlyMine;
   $('#empty').textContent = t.empty;
   $('#howto').innerHTML = t.howto;
-  $('#foot').innerHTML = t.foot(`<a href="${esc(DATA.source.url)}" target="_blank" rel="noopener">stablediffusiontutorials.com</a>`, esc(DATA.source.date), esc(DATA.source.fetched), esc(DATA.updated));
-  document.querySelectorAll('[data-set-lang]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.setLang === lang));
+  $('#foot').innerHTML = t.foot(`<a href="${esc(DATA.source.url)}" target="_blank" rel="noopener">stablediffusiontutorials.com</a>`);
 }
 
-// 数字块：点了就筛选，和下面的分类、开关同步
-const TILES = [
-  { n: () => items.length, i: 0, is: () => state.cat === 'all' && !state.mine, set: () => { state.cat = 'all'; state.mine = false; } },
-  { n: () => count('accel'), i: 1, is: () => state.cat === 'accel' && !state.mine, set: () => { state.cat = 'accel'; state.mine = false; } },
-  { n: () => nTested, i: 2, is: () => state.mine && state.cat === 'all', set: () => { state.cat = 'all'; state.mine = true; } },
-  { n: () => count('notlora'), i: 3, is: () => state.cat === 'notlora' && !state.mine, set: () => { state.cat = 'notlora'; state.mine = false; } },
+// 数字：点了筛选，和下面的分类、开关同步
+const STATS = [
+  { n: () => items.length, is: () => state.cat === 'all' && !state.mine, set: () => { state.cat = 'all'; state.mine = false; } },
+  { n: () => count('accel'), is: () => state.cat === 'accel' && !state.mine, set: () => { state.cat = 'accel'; state.mine = false; } },
+  { n: () => nTested, is: () => state.mine && state.cat === 'all', set: () => { state.cat = 'all'; state.mine = true; } },
+  { n: () => count('notlora'), is: () => state.cat === 'notlora' && !state.mine, set: () => { state.cat = 'notlora'; state.mine = false; } },
 ];
-function renderTiles() {
-  $('#tiles').innerHTML = TILES.map((x, k) => `<button class="tile" data-tile="${k}" aria-pressed="${x.is()}"><b>${x.n()}</b><span>${T().tiles[x.i]}</span></button>`).join('');
+function renderStats() {
+  $('#stats').innerHTML = STATS.map((x, k) => `<button class="stat" data-stat="${k}" aria-pressed="${x.is()}"><b>${x.n()}</b><span>${T().stats[k]}</span></button>`).join('');
 }
 
-function chipHtml() {
-  return [`<button data-cat="all" aria-pressed="${state.cat === 'all'}">${T().all}<span>${items.length}</span></button>`]
+function renderTabs() {
+  $('#tabs').innerHTML = [`<button data-cat="all" aria-pressed="${state.cat === 'all'}">${T().all}<span>${items.length}</span></button>`]
     .concat(CATS.map((c) => `<button data-cat="${c.id}" aria-pressed="${state.cat === c.id}">${esc(L(c, 'name'))}<span>${count(c.id)}</span></button>`))
     .join('');
 }
 
-const TONE_CLS = { good: ['', 'chip-good'], mix: ['mix', 'chip-mix'], bad: ['neg', 'chip-bad'], used: ['used', 'chip-used'] };
 function mineHtml(m) {
-  const [cls] = TONE_CLS[m.tone] || TONE_CLS.used;
   const links = (m.links || []).map((l) => `<a class="btn" href="${esc(l.url)}" target="_blank" rel="noopener">${ICON_PLAY}${esc(L(l, 'label'))}<span class="arr">↗</span></a>`).join('');
   const where = L(m, 'where');
-  return `<div class="mine ${cls}">
+  return `<div class="mine">
     <div class="mine-head">${esc(L(m, 'verdict'))}</div>
-    ${Ls(m, 'points').map((p) => `<p>${esc(p)}</p>`).join('')}
+    <ul>${Ls(m, 'points').map((p) => `<li>${esc(p)}</li>`).join('')}</ul>
     ${m.date ? `<p class="when">${esc(m.date)}${where ? ' · ' + esc(where) : ''}</p>` : ''}
     ${links ? `<div class="links">${links}</div>` : ''}
   </div>`;
@@ -296,22 +402,17 @@ function cardHtml(x) {
   const t = T();
   const nm = esc(L(x, 'name'));
   const name = x.url ? `<a href="${esc(x.url)}" target="_blank" rel="noopener">${nm}</a>` : nm;
-  const tags = [];
-  if (x.modes) tags.push(`<span class="tag">${esc(L(x, 'modes'))}</span>`);
   const params = L(x, 'params'), warn = L(x, 'warn');
   const open = x.mine && state.open.has(x.id);
-  let toggle = '';
-  if (x.mine) {
-    const chip = (TONE_CLS[x.mine.tone] || TONE_CLS.used)[1];
-    toggle = `<button class="mine-toggle chip ${chip}" data-toggle="${esc(x.id)}" aria-expanded="${open}" title="${esc(L(x.mine, 'verdict'))}">${t.tones[x.mine.tone] || t.tones.used}<span class="caret">▾</span></button>`;
-  }
-  return `<article class="card${x.mine ? ' tested' : ''}${open ? ' open' : ''}" id="${esc(x.id)}">
-    <h3 class="card-name">${name}</h3>
+  const tone = x.mine ? x.mine.tone : '';
+  const toggle = x.mine ? `<button class="toggle" data-toggle="${esc(x.id)}" aria-expanded="${open}" title="${esc(L(x.mine, 'verdict'))}">${toneTag(tone)}<span class="caret"><svg viewBox="0 0 10 10" aria-hidden="true"><path d="M2 3.5l3 3 3-3" stroke="currentColor" stroke-width="1.6" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>` : '';
+  return `<article class="card${tone ? ' t-' + tone : ''}${open ? ' open' : ''}" id="${esc(x.id)}">
+    ${x.modes ? `<div class="card-top"><span class="modes">${esc(L(x, 'modes'))}</span></div>` : ''}
+    <h3>${name}</h3>
     <p class="desc">${esc(L(x, 'desc'))}</p>
     ${params ? `<p class="params"><b>${t.params}</b>${esc(params)}</p>` : ''}
-    ${warn ? `<p class="warn">⚠ ${esc(warn)}</p>` : ''}
-    ${tags.length ? `<div class="meta">${tags.join('')}</div>` : ''}
-    <div class="actions">${x.url ? hostBtn(x.url) : `<span class="nolink">${t.nolink}</span>`}${toggle}</div>
+    ${warn ? `<p class="warn">${esc(warn)}</p>` : ''}
+    <div class="foot">${x.url ? hostBtn(x.url) : `<span class="nolink">${t.nolink}</span>`}${toggle}</div>
     ${x.mine ? mineHtml(x.mine) : ''}
   </article>`;
 }
@@ -329,32 +430,52 @@ const RANK = { good: 0, mix: 1, used: 2, bad: 3 };
 const rank = (x) => x.mine ? (RANK[x.mine.tone] ?? 2) : 4;
 
 function render() {
-  renderTiles();
-  $('#chips').innerHTML = chipHtml();
+  renderStats();
+  renderTabs();
   $('#onlyMine').setAttribute('aria-pressed', state.mine);
-  let total = 0;
+  let total = 0, no = 0;
   $('#list').innerHTML = CATS.map((c) => {
+    no++;
     const rows = items.filter((x) => x.cat === c.id && match(x))
       .sort((a, b) => rank(a) - rank(b) || (a.n || 999) - (b.n || 999));
     total += rows.length;
     if (!rows.length) return '';
-    return `<h2 id="cat-${c.id}">${esc(L(c, 'name'))}<small>${T().count(rows.length)}</small></h2>
-      <p class="cat-intro">${esc(L(c, 'intro'))}</p>
-      <div class="grid">${rows.map(cardHtml).join('')}</div>`;
+    return `<section class="sec" id="cat-${c.id}">
+      <div class="sec-head">
+        <span class="sec-no">${String(no).padStart(2, '0')}</span>
+        <h2>${esc(L(c, 'name'))}</h2>
+        <span class="sec-count">${T().count(rows.length)}</span>
+        <p class="sec-intro">${esc(L(c, 'intro'))}</p>
+      </div>
+      <div class="grid">${rows.map(cardHtml).join('')}</div>
+    </section>`;
   }).join('');
   $('#empty').style.display = total ? 'none' : 'block';
 }
 
 function scrollToList() {
-  const top = $('.bar').getBoundingClientRect().top + scrollY;
-  if (scrollY > top + 4 || scrollY < top - 400) scrollTo({ top, behavior: 'smooth' });
+  const top = $('.bar').getBoundingClientRect().top + scrollY - 1;
+  if (Math.abs(scrollY - top) > 4) scrollTo({ top, behavior: 'smooth' });
 }
 
-$('#tiles').addEventListener('click', (e) => {
-  const b = e.target.closest('[data-tile]'); if (!b) return;
-  TILES[+b.dataset.tile].set(); render(); scrollToList();
+function jumpTo(id) {
+  state.cat = 'all'; state.q = ''; state.mine = false; $('#q').value = '';
+  state.open.add(id);
+  render();
+  const el = document.getElementById(id); if (!el) return;
+  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  history.replaceState(null, '', `${location.search}#${id}`);
+}
+
+$('#stats').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-stat]'); if (!b) return;
+  STATS[+b.dataset.stat].set(); render(); scrollToList();
 });
-$('#chips').addEventListener('click', (e) => {
+$('#board').addEventListener('click', (e) => {
+  const b = e.target.closest('[data-jump]'); if (b) jumpTo(b.dataset.jump);
+});
+$('#tabs').addEventListener('click', (e) => {
   const b = e.target.closest('button'); if (!b) return;
   state.cat = b.dataset.cat; render();
 });
@@ -369,31 +490,14 @@ $('#list').addEventListener('click', (e) => {
 $('#q').addEventListener('input', (e) => { state.q = e.target.value.trim(); render(); });
 $('#onlyMine').addEventListener('click', () => { state.mine = !state.mine; render(); });
 
-// 结论里的名字：清掉筛选、滚到卡片、闪一下
-$('#picks').addEventListener('click', (e) => {
-  const a = e.target.closest('a.jump'); if (!a) return;
-  e.preventDefault();
-  const id = a.getAttribute('href').slice(1);
-  state.cat = 'all'; state.q = ''; state.mine = false; $('#q').value = '';
-  state.open.add(id);
-  render();
-  const el = document.getElementById(id); if (!el) return;
-  el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
-  history.replaceState(null, '', `${location.search}#${id}`);
+// 语言由右上角的站点导航（ai-explorations 的 nav 脚本）切换：它负责记住选择、改网址，这里只管重绘
+window.addEventListener('aie:lang', (e) => {
+  lang = e.detail.lang === 'zh' ? 'zh' : 'en';
+  renderStatic(); render();
 });
 
-document.querySelectorAll('[data-set-lang]').forEach((b) => b.addEventListener('click', () => {
-  lang = b.dataset.setLang;
-  document.documentElement.dataset.lang = lang;
-  document.documentElement.lang = lang === 'zh' ? 'zh-CN' : 'en';
-  try { localStorage.setItem('aie-lang', lang); } catch {}
-  const u = new URL(location.href); u.searchParams.set('lang', lang); history.replaceState(null, '', u);
-  renderStatic(); render();
-}));
-
 renderStatic();
-if (location.hash) state.open.add(location.hash.slice(1));
+if (location.hash && byId[location.hash.slice(1)]) state.open.add(location.hash.slice(1));
 render();
 if (location.hash) { const el = document.getElementById(location.hash.slice(1)); if (el) { el.scrollIntoView({ block: 'center' }); el.classList.add('flash'); } }
 </script>
