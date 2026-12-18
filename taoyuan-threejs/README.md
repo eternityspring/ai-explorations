@@ -4,7 +4,7 @@
 
 ## 打开
 
-双击 [云岫山居.html](./云岫山居.html) 即可离线浏览。使用支持 WebGL 2 的现代浏览器，建议开启硬件加速。单文件可以单独拷走。开发版入口是 [index.html](./index.html)，与同目录脚本和 vendor 文件夹一起使用。
+双击 [云岫山居.html](./云岫山居.html) 即可离线浏览。使用支持 WebGL 2 的现代浏览器，建议开启硬件加速。单文件可以单独拷走，把 归云.mp3 放在同一目录才有背景音乐。开发版入口是 [index.html](./index.html)，与同目录脚本和 vendor 文件夹一起使用。
 
 ## 游览
 
@@ -12,6 +12,7 @@
 - 双击小院、桃树、麦田、茶寮或溪桥，可以切换到对应近景。双击空地回到全景。
 - 底栏箭头或键盘左右键可切换六个视角。点小屋或按 Home 复位。
 - 右上角的日月按钮切换清晨和黄昏。山形按钮或 H 键隐藏和恢复界面，Esc 恢复界面并复位。
+- 背景音乐默认播放，浏览器要等第一次点击或按键后才放出声音。右上角的音符按钮或 M 键开关。
 - [清晨全景](./preview.png) · [黄昏全景](./preview-dusk.png) · [桃花溪](./preview-creek.png)
 
 ## 修改
@@ -28,5 +29,6 @@
 
 ## 第三方资源
 
+- 背景音乐《归云》出自《桃源深处有人家》手游配乐，版权归原作者所有，仅作学习演示。
 - Three.js r160 和 OrbitControls，见 [MIT 许可](./vendor/Three-LICENSE.txt)。
 - Ma Shan Zheng 字体子集，见 [SIL Open Font License](./vendor/MaShanZheng-OFL.txt)。

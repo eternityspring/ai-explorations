@@ -172,6 +172,15 @@
         pointer-events: none;
         visibility: hidden;
       }
+      #musicBtn .mute {
+        display: none;
+      }
+      #musicBtn.off .mute {
+        display: inline;
+      }
+      #musicBtn.off .note {
+        opacity: 0.45;
+      }
       .clean :is(aside, header, nav) {
         opacity: 0;
         pointer-events: none;
@@ -238,6 +247,16 @@
       </h1>
     </header>
     <aside>
+      <button id="musicBtn" class="off" title="播放音乐 (M)" aria-label="播放音乐" aria-pressed="false">
+        <svg viewBox="0 0 24 24">
+          <g class="note">
+            <path d="M9 17.5V5l10-2v12.5" />
+            <ellipse cx="6.5" cy="17.5" rx="2.5" ry="2" fill="#98b286" />
+            <ellipse cx="16.5" cy="15.5" rx="2.5" ry="2" fill="#98b286" />
+          </g>
+          <path class="mute" stroke="#c55232" stroke-width="2" d="M4 4l16 16" />
+        </svg>
+      </button>
       <button id="timeBtn" title="切换黄昏" aria-label="切换黄昏">
         <svg viewBox="0 0 24 24">
           <path fill="#eeb95c" d="M21 14A9.3 9.3 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z" />

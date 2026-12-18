@@ -141,7 +141,35 @@ $('#timeBtn').onclick = function () {
   this.setAttribute('aria-label', this.title);
   this.innerHTML = evening ? sunIcon : moonIcon;
 };
+// Background music plays by default. Browsers block sound before the first gesture, so start on it.
+const bgm = new Audio('归云.mp3'),
+  musicBtn = $('#musicBtn'),
+  gestures = ['pointerdown', 'pointerup', 'keydown'];
+bgm.loop = true;
+bgm.volume = 0.6;
+let wantMusic = true;
+function startMusic() {
+  if (wantMusic) bgm.play().catch(() => {});
+}
+function toggleMusic() {
+  wantMusic = bgm.paused;
+  wantMusic ? startMusic() : bgm.pause();
+}
+bgm.onplay = bgm.onpause = () => {
+  musicBtn.classList.toggle('off', bgm.paused);
+  musicBtn.title = bgm.paused ? '播放音乐 (M)' : '关闭音乐 (M)';
+  musicBtn.setAttribute('aria-label', bgm.paused ? '播放音乐' : '关闭音乐');
+  musicBtn.setAttribute('aria-pressed', !bgm.paused);
+  if (!bgm.paused) for (const type of gestures) removeEventListener(type, startMusic);
+};
+// The single-file copy may travel without the track.
+bgm.onerror = () => (musicBtn.style.display = 'none');
+for (const type of gestures) addEventListener(type, startMusic);
+musicBtn.onpointerdown = musicBtn.onpointerup = (e) => e.stopPropagation();
+musicBtn.onclick = toggleMusic;
+startMusic();
 addEventListener('keydown', (e) => {
+  if (e.key === 'm' || e.key === 'M') return toggleMusic();
   if (e.key === 'ArrowLeft') fly(index - 1);
   if (e.key === 'ArrowRight') fly(index + 1);
   if (e.key === 'Home' || e.key === 'Escape') {
