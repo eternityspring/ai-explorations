@@ -1,0 +1,286 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <title>云岫山居 · 山中一日</title>
+    <link
+      rel="icon"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='%23ba4732'/%3E%3Cpath d='M14 27V48H50V25M32 12V48' fill='none' stroke='%23fff0c8' stroke-width='5'/%3E%3C/svg%3E"
+    />
+    <style>
+      @font-face {
+        font-family: Brush;
+        src: url(vendor/brush.ttf);
+      }
+      * {
+        box-sizing: border-box;
+      }
+      body {
+        margin: 0;
+        overflow: hidden;
+        background: #faf1cb;
+        color: #394c3c;
+        font:
+          15px 'Songti SC',
+          SimSun,
+          serif;
+        user-select: none;
+      }
+      #view {
+        width: 100%;
+        height: 100%;
+        position: fixed;
+        inset: 0;
+        cursor: grab;
+        touch-action: none;
+      }
+      #view:active {
+        cursor: grabbing;
+      }
+      header {
+        pointer-events: none;
+        position: fixed;
+        left: 2.3vw;
+        top: 3.7vh;
+        text-shadow:
+          0 0 10px #fff4c9,
+          0 0 5px #ffefc1,
+          0 1px 1px #fffdcd;
+        transition: opacity 0.35s;
+        transform: rotate(-3deg);
+      }
+      h1 {
+        font:
+          normal clamp(32px, 3.37vw, 76px)/0.9 Brush,
+          serif;
+        letter-spacing: -0.06em;
+        margin: 0;
+      }
+      h1 span {
+        display: block;
+        margin-left: 0.78em;
+      }
+      b {
+        color: #fff3cc;
+        background: #c55232;
+        border-radius: 3px;
+        border: 1px solid #b0452e;
+        box-shadow: inset 0 0 0 1px #ffecbf;
+        font:
+          normal 0.28em/1.1 Brush,
+          serif;
+        display: inline-block;
+        vertical-align: 0.22em;
+        margin-left: 0.48em;
+        padding: 0.18em;
+        transform: rotate(4deg);
+        text-shadow: none;
+      }
+      aside,
+      nav {
+        display: flex;
+        position: fixed;
+        align-items: center;
+        gap: 10px;
+        transition: opacity 0.35s;
+      }
+      aside {
+        right: 2.2vw;
+        top: 3.8vh;
+      }
+      nav {
+        bottom: max(3.2vh, env(safe-area-inset-bottom));
+        left: 50%;
+        transform: translateX(-50%);
+        gap: 3px;
+        padding: 4px 8px;
+        background: #fff1ceef;
+        box-shadow:
+          inset 0 0 0 2px #ffe9b2,
+          0 2px 5px #58341644;
+        border: 1.5px solid #7b533a;
+        border-radius: 26px 28px 27px 25px;
+      }
+      button {
+        appearance: none;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        cursor: pointer;
+        border: none;
+        background: none;
+        width: 36px;
+        height: 36px;
+        color: #604536;
+        padding: 0;
+        transition:
+          transform 0.25s,
+          background 0.25s;
+        border-radius: 50%;
+        touch-action: manipulation;
+      }
+      @media (hover: hover) {
+        button:hover {
+          transform: translateY(-2px);
+          background: #f4cd8b;
+        }
+      }
+      button:focus-visible {
+        outline: 3px solid #c35c2f;
+        outline-offset: 2px;
+      }
+      aside button,
+      #reveal {
+        width: 42px;
+        height: 42px;
+        background: #fff2d4ed;
+        border: 1.5px solid #77533e;
+        box-shadow:
+          inset 0 0 0 2px #f6d699,
+          0 2px 4px #582e1133;
+        border-radius: 49% 51% 52% 48%;
+      }
+      svg {
+        width: 22px;
+        height: 22px;
+        fill: none;
+        stroke: currentColor;
+        stroke-linejoin: round;
+        stroke-linecap: round;
+        stroke-width: 1.7;
+      }
+      nav span {
+        font:
+          21px Brush,
+          serif;
+        min-width: 5em;
+        letter-spacing: 0.1em;
+        text-align: center;
+        color: #604637;
+      }
+      nav i {
+        height: 18px;
+        border-left: 1px solid #ab8659;
+        margin: 0 4px;
+      }
+      #reveal {
+        position: fixed;
+        right: 2.2vw;
+        top: 3.8vh;
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+      }
+      .clean :is(aside, header, nav) {
+        opacity: 0;
+        pointer-events: none;
+        visibility: hidden;
+      }
+      .clean #reveal {
+        opacity: 0.28;
+        visibility: visible;
+        pointer-events: auto;
+      }
+      .clean #reveal:hover,
+      .clean #reveal:focus {
+        opacity: 1;
+      }
+      #loading {
+        position: fixed;
+        inset: 0;
+        background: #faefc7;
+        display: grid;
+        place-content: center;
+        font:
+          24px Brush,
+          serif;
+        transition: opacity 0.35s;
+        pointer-events: none;
+      }
+      #loading.done {
+        opacity: 0;
+      }
+      @media (max-width: 700px) {
+        aside {
+          gap: 5px;
+          top: 16px;
+          right: 14px;
+        }
+        aside button {
+          width: 36px;
+          height: 36px;
+        }
+        header {
+          top: 18px;
+          left: 16px;
+        }
+        nav {
+          bottom: max(15px, env(safe-area-inset-bottom));
+          padding: 2px 4px;
+        }
+        nav span {
+          font-size: 18px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <canvas
+      id="view"
+      aria-label="可旋转缩放的山居画卷，拖动旋转，滚轮缩放，右键平移，双击小院、麦田、茶寮、桃树或溪桥可看近景"
+    ></canvas>
+    <header>
+      <h1>
+        云岫<span
+          >山居<b>谷<br />雨</b></span
+        >
+      </h1>
+    </header>
+    <aside>
+      <button id="timeBtn" title="切换黄昏" aria-label="切换黄昏">
+        <svg viewBox="0 0 24 24">
+          <path fill="#eeb95c" d="M21 14A9.3 9.3 0 0 1 10 3a9.2 9.2 0 1 0 11 11Z" />
+          <path d="M17 3v6m-3-3h6" />
+        </svg>
+      </button>
+      <button id="hide" title="隐藏界面 (H)" aria-label="隐藏界面">
+        <svg viewBox="0 0 24 24">
+          <path d="M3 9V4h5m8 0h5v5m0 6v5h-5m-8 0H3v-5" />
+          <path fill="#98b286" d="m5 16 5-7 3.5 5 2-2.5 3.5 4.5Z" />
+        </svg>
+      </button>
+    </aside>
+    <button id="reveal" title="显示界面 (H)" aria-label="显示界面">
+      <svg viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5M9 20v-5H4" /></svg>
+    </button>
+    <nav aria-label="切换观景位置">
+      <button id="prev" title="上一景" aria-label="上一景">
+        <svg viewBox="0 0 24 24"><path d="m15 6-7 6 7 6" /></svg>
+      </button>
+      <span id="spot" aria-live="polite">山居全景</span>
+      <button id="next" title="下一景" aria-label="下一景">
+        <svg viewBox="0 0 24 24"><path d="m9 6 7 6-7 6" /></svg>
+      </button>
+      <i></i>
+      <button id="resetBtn" title="回到全景 (Home)" aria-label="回到全景">
+        <svg viewBox="0 0 24 24">
+          <path d="M5 10v10h14V10M10 20v-6h4v6" />
+          <path fill="#dca666" d="M2 11Q6 9 12 3q6 6 10 8l-5-.5h-10Z" />
+        </svg>
+      </button>
+    </nav>
+    <div id="loading" role="status">云岫山居</div>
+    <script>
+      window.addEventListener('error', () => {
+        document.querySelector('#loading').textContent = '画卷加载失败，请使用支持 WebGL 2 的浏览器打开。';
+      });
+    </script>
+    <script src="vendor/three.js"></script>
+    <script src="paint.js"></script>
+    <script src="land.js"></script>
+    <script src="garden.js"></script>
+    <script src="village.js"></script>
+    <script src="main.js"></script>
+  </body>
+</html>

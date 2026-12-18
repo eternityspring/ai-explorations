@@ -1,0 +1,40 @@
+{
+  "slug": "taoyuan-threejs",
+  "title": "云岫山居，一幅可以转动的青绿山水画",
+  "titleEn": "Yunxiu Village — a Chinese landscape painting in 3D",
+  "date": "2026-12-18",
+  "tags": [
+    "创意编程",
+    "三维场景",
+    "交互"
+  ],
+  "tagsEn": [
+    "Creative coding",
+    "3D",
+    "Interactive"
+  ],
+  "models": [
+    "OpenAI Codex",
+    "Three.js r160",
+    "WebGL"
+  ],
+  "summary": "拖动画面绕山一周，双击桃树看水车旁的游鸭，或去茶寮看看桌上的茶具。点右上角的月亮，等山色转蓝、灯笼亮起。",
+  "summaryEn": "Drag to orbit the village. Double-click the peach tree to watch ducks by the waterwheel, or visit the tea stall. Click the moon to see the hills turn blue and the lanterns light up.",
+  "notes": [
+    [
+      "山石的青绿和赭色层纹沿着三维表面绘制，换个角度也能看到山势的起伏。",
+      "Bands of green and ochre follow the rock surfaces as you turn the scene."
+    ],
+    [
+      "树冠由枝梢上的一簇簇彩叶组成，树叶和麦穗随同一阵风摆动。",
+      "Painted clusters of leaves sit on 3D branches. The same breeze moves the canopy and the wheat."
+    ],
+    [
+      "底部箭头可以切换六个视角，按 H 隐藏界面，按 Home 回到全景。",
+      "Use the arrows to explore six views. Press H to hide the controls and Home to return to the full scene."
+    ]
+  ],
+  "cover": "preview.png",
+  "demo": "index.html",
+  "nav": false
+}

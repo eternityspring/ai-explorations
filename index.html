@@ -20,7 +20,7 @@
 <meta property="og:title" content="AI Explorations · AI 探索笔记">
 <meta property="og:description" content="Hands-on tests and interactive demos of AI models. 一些 AI 模型的实测和可以直接上手玩的 demo。">
 <meta property="og:url" content="https://eternityspring.github.io/ai-explorations/">
-<meta property="og:image" content="https://eternityspring.github.io/ai-explorations/h3-lora-nav/cover.jpg">
+<meta property="og:image" content="https://eternityspring.github.io/ai-explorations/taoyuan-threejs/preview.png">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root { --bg:#f6f3ee; --card:#fffdf9; --ink:#1d1b18; --muted:#78716a; --line:#e4ddd2; --chip:#efe9df; --accent:#d6402a; --accent-ink:#fff; }
@@ -94,6 +94,9 @@ footer a { color:inherit; }
   </header>
   <nav class="filters" aria-label="Filter">
     <button type="button" aria-pressed="true" data-tag=""><span class="zh ">全部</span><span class="en " lang="en">All</span></button>
+    <button type="button" aria-pressed="false" data-tag="创意编程"><span class="zh ">创意编程</span><span class="en " lang="en">Creative coding</span></button>
+    <button type="button" aria-pressed="false" data-tag="三维场景"><span class="zh ">三维场景</span><span class="en " lang="en">3D</span></button>
+    <button type="button" aria-pressed="false" data-tag="交互"><span class="zh ">交互</span><span class="en " lang="en">Interactive</span></button>
     <button type="button" aria-pressed="false" data-tag="视频生成"><span class="zh ">视频生成</span><span class="en " lang="en">Video generation</span></button>
     <button type="button" aria-pressed="false" data-tag="加速 LoRA"><span class="zh ">加速 LoRA</span><span class="en " lang="en">Speed-up LoRA</span></button>
     <button type="button" aria-pressed="false" data-tag="导航"><span class="zh ">导航</span><span class="en " lang="en">Directory</span></button>
@@ -105,13 +108,27 @@ footer a { color:inherit; }
     <button type="button" aria-pressed="false" data-tag="语音合成"><span class="zh ">语音合成</span><span class="en " lang="en">Speech synthesis</span></button>
     <button type="button" aria-pressed="false" data-tag="TTS 对比"><span class="zh ">TTS 对比</span><span class="en " lang="en">TTS comparison</span></button>
     <button type="button" aria-pressed="false" data-tag="盲听"><span class="zh ">盲听</span><span class="en " lang="en">Blind test</span></button>
-    <button type="button" aria-pressed="false" data-tag="交互"><span class="zh ">交互</span><span class="en " lang="en">Interactive</span></button>
     <button type="button" aria-pressed="false" data-tag="环绕视频"><span class="zh ">环绕视频</span><span class="en " lang="en">Orbit video</span></button>
     <button type="button" aria-pressed="false" data-tag="抠像"><span class="zh ">抠像</span><span class="en " lang="en">Matting</span></button>
     <button type="button" aria-pressed="false" data-tag="图像生成"><span class="zh ">图像生成</span><span class="en " lang="en">Image generation</span></button>
     <button type="button" aria-pressed="false" data-tag="人物一致性"><span class="zh ">人物一致性</span><span class="en " lang="en">Character consistency</span></button>
   </nav>
   <section class="grid">
+  <article class="card" data-tags="创意编程|三维场景|交互">
+    <a class="cover" href="taoyuan-threejs/index.html" data-demo aria-label="Yunxiu Village — a Chinese landscape painting in 3D">
+      <img src="taoyuan-threejs/preview.png" alt="" loading="lazy">
+      
+      <span class="play"><span class="zh ">打开 demo</span><span class="en " lang="en">Open demo</span></span>
+    </a>
+    <div class="body">
+      <p class="meta"><time datetime="2026-12-18">2026-12-18</time><span class="tag"><span class="zh ">创意编程</span><span class="en " lang="en">Creative coding</span></span><span class="tag"><span class="zh ">三维场景</span><span class="en " lang="en">3D</span></span><span class="tag"><span class="zh ">交互</span><span class="en " lang="en">Interactive</span></span></p>
+      <h2><span class="zh ">云岫山居，一幅可以转动的青绿山水画</span><span class="en " lang="en">Yunxiu Village — a Chinese landscape painting in 3D</span></h2>
+      <p class="zh sum">拖动画面绕山一周，双击桃树看水车旁的游鸭，或去茶寮看看桌上的茶具。点右上角的月亮，等山色转蓝、灯笼亮起。</p><p class="en sum" lang="en">Drag to orbit the village. Double-click the peach tree to watch ducks by the waterwheel, or visit the tea stall. Click the moon to see the hills turn blue and the lanterns light up.</p>
+      <p class="models"><code>OpenAI Codex</code><code>Three.js r160</code><code>WebGL</code></p>
+      <details><summary><span class="zh ">要点</span><span class="en " lang="en">Notes</span></summary><ul><li><span class="zh ">山石的青绿和赭色层纹沿着三维表面绘制，换个角度也能看到山势的起伏。</span><span class="en " lang="en">Bands of green and ochre follow the rock surfaces as you turn the scene.</span></li><li><span class="zh ">树冠由枝梢上的一簇簇彩叶组成，树叶和麦穗随同一阵风摆动。</span><span class="en " lang="en">Painted clusters of leaves sit on 3D branches. The same breeze moves the canopy and the wheat.</span></li><li><span class="zh ">底部箭头可以切换六个视角，按 H 隐藏界面，按 Home 回到全景。</span><span class="en " lang="en">Use the arrows to explore six views. Press H to hide the controls and Home to return to the full scene.</span></li></ul></details>
+      <p class="links"><a class="btn primary" href="taoyuan-threejs/index.html" data-demo><span class="zh ">打开 demo</span><span class="en " lang="en">Open demo</span> ↗</a></p>
+    </div>
+  </article>
   <article class="card" data-tags="视频生成|加速 LoRA|导航">
     <a class="cover" href="h3-lora-nav/index.html" data-demo aria-label="MiniMax H3 LoRA guide — 62 add-ons sorted by use, 14 with my own test results">
       <img src="h3-lora-nav/cover.jpg" alt="" loading="lazy">
@@ -233,7 +250,7 @@ footer a { color:inherit; }
     </div>
   </article>
   </section>
-  <footer><span class="zh ">共 8 个 demo</span><span class="en " lang="en">8 demos</span> · <a href="https://github.com/eternityspring/ai-explorations">GitHub</a></footer>
+  <footer><span class="zh ">共 9 个 demo</span><span class="en " lang="en">9 demos</span> · <a href="https://github.com/eternityspring/ai-explorations">GitHub</a></footer>
 </main>
 <script>
 // 语言切换：记住选择、地址栏改成 ?lang=…；点进 demo 的链接带上当前语言
