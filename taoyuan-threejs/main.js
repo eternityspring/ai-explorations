@@ -4,12 +4,14 @@ meadow();
 mountains();
 water();
 stones();
-fields(-3.47, -0.64);
+// Keep the original landscape layout independent of the crop meshes.
+seed = 1598090974;
 trees();
 borders();
 village();
 waterside();
 flush();
+herbGarden.create(-3.47, -0.64);
 ground();
 finishFoliage();
 const controls = new T.OrbitControls(camera, renderer.domElement);
@@ -27,7 +29,7 @@ const views = [
   ['山居全景', 0.943, 0.63, 0.038, 0.974, homeAngle, homePitch],
   ['山居小院', -6.45, 1.64, -5.44, 2.1, -0.21, 1.14],
   ['桃花溪', 7.57, 1.366, -5.48, 2.0, -0.105, 0.919],
-  ['山间麦田', -3.42, 0.67, -0.16, 2.37, 0.06, 0.85],
+  ['山间药圃', -3.47, -0.092, -0.64, 3.1, 0.424, 0.601],
   ['山间茶寮', 6.4, 1.1, 2.55, 2.29, -0.52, 1.1],
   ['溪桥水车', 10.27, -0.26, -2.96, 1.94, 0.32, 1.18],
 ];
@@ -43,6 +45,15 @@ function fly(i, instant = false) {
     x -= portrait * 2.2;
     polar -= portrait * 0.193;
     zoom -= portrait * 0.222;
+  } else if (index === 3) {
+    // Fit all four columns on narrow screens and look straight down the rows.
+    const aspect = innerWidth / innerHeight;
+    const narrow = clamp((1.22 - aspect) * 1.73);
+    yaw = lerp(yaw, 0.69, narrow);
+    polar = lerp(polar, 0.54, narrow);
+    const desktop = clamp((innerHeight - 430) / 250) * clamp((aspect - 1.2) * 4);
+    y += 0.24 * desktop;
+    zoom = min((camera.top * 2) / lerp(7.325, 6.54, desktop), (camera.right * 2) / 7.48, controls.maxZoom);
   } else {
     zoom *= 1 - portrait * 0.147;
     polar -= portrait * 0.104;
@@ -96,7 +107,6 @@ const landmarks = [
   [2, 9, 2.54, -6.61, 2.35],
   [2, 7.92, 0, -4.21, 2.19],
   [3, -3.47, 0.45, -0.64, 3.41],
-  [3, -1.47, 0.8, 1.68, 1.08],
   [4, 6.62, 1.19, 1.57, 2.81],
   [4, 5.61, 0.51, 4.29, 1.51],
   [5, 5.34, 1.07, -6.67, 1.53],
@@ -123,11 +133,11 @@ let previousRatio = innerWidth / innerHeight;
 addEventListener('resize', () => {
   resize();
   let r = innerWidth / innerHeight;
-  if (abs(r - previousRatio) > 0.25) fly(index, true);
+  if (abs(r - previousRatio) > 0.25 || (index === 3 && r !== previousRatio)) fly(index, true);
   previousRatio = r;
 });
 resize();
-fly(0, true);
+fly(new URLSearchParams(location.search).get('view') === 'herbs' ? 3 : 0, true);
 $('#next').onclick = () => fly(index + 1);
 $('#prev').onclick = () => fly(index - 1);
 $('#resetBtn').onclick = () => fly(0);
@@ -197,6 +207,7 @@ function render() {
   uniforms.cameraHeight.value.set(camera.position.y, (sin(pitch) * camera.top) / camera.zoom, cos(pitch));
   renderer.setRenderTarget(target);
   renderer.render(scene, camera);
+  herbGarden.updateLabels(index === 3 && !flight);
   renderer.setRenderTarget(null);
   renderer.render(post, eye);
   requestAnimationFrame(render);

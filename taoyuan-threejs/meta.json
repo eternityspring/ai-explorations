@@ -1,7 +1,7 @@
 {
   "slug": "taoyuan-threejs",
-  "title": "云岫山居，一幅可以转动的青绿山水画",
-  "titleEn": "Yunxiu Village — a Chinese landscape painting in 3D",
+  "title": "烁皓山居，山间药圃十二味",
+  "titleEn": "Shuohao Village — Twelve herbs in a mountain garden",
   "date": "2026-12-18",
   "tags": [
     "创意编程",
@@ -18,23 +18,24 @@
     "Three.js r160",
     "WebGL"
   ],
-  "summary": "拖动画面绕山一周，双击桃树看水车旁的游鸭，或去茶寮看看桌上的茶具。点右上角的月亮，等山色转蓝、灯笼亮起。",
-  "summaryEn": "Drag to orbit the village. Double-click the peach tree to watch ducks by the waterwheel, or visit the tea stall. Click the moon to see the hills turn blue and the lanterns light up.",
+  "summary": "金银花攀上竹架，红枸杞挂满枝头。转动药圃看十二种花草，或沿着桃花溪去看水车和游鸭。点一下月亮，山里的灯笼就亮了。",
+  "summaryEn": "Explore twelve labeled herbs, from climbing honeysuckle to bright goji berries. Turn the scene to find the waterwheel and ducks, then switch to dusk to light the lanterns.",
   "notes": [
     [
       "山石的青绿和赭色层纹沿着三维表面绘制，换个角度也能看到山势的起伏。",
       "Bands of green and ochre follow the rock surfaces as you turn the scene."
     ],
     [
-      "树冠由枝梢上的一簇簇彩叶组成，树叶和麦穗随同一阵风摆动。",
-      "Painted clusters of leaves sit on 3D branches. The same breeze moves the canopy and the wheat."
+      "十二种药草各有自己的花叶和果实。转动视角，木牌会跟着田畦移动。",
+      "Each herb has its own 3D model. As you turn the garden, the labels follow their planting beds."
     ],
     [
       "底部箭头可以切换六个视角，按 H 隐藏界面，按 Home 回到全景。",
       "Use the arrows to explore six views. Press H to hide the controls and Home to return to the full scene."
     ]
   ],
-  "cover": "preview.png",
-  "demo": "index.html",
-  "nav": false
+  "cover": "preview-herbs.png",
+  "demo": "index.html?view=herbs",
+  "nav": false,
+  "video": "demo.mp4"
 }

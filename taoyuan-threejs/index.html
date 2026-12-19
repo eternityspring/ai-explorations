@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <title>云岫山居 · 山中一日</title>
+    <title>烁皓山居 · 山中一日</title>
     <link
       rel="icon"
       href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect x='3' y='3' width='58' height='58' rx='10' fill='%23ba4732'/%3E%3Cpath d='M14 27V48H50V25M32 12V48' fill='none' stroke='%23fff0c8' stroke-width='5'/%3E%3C/svg%3E"
@@ -11,7 +11,7 @@
     <style>
       @font-face {
         font-family: Brush;
-        src: url(vendor/brush.ttf);
+        src: url(vendor/brush.ttf?v=2);
       }
       * {
         box-sizing: border-box;
@@ -50,16 +50,26 @@
         transition: opacity 0.35s;
         transform: rotate(-3deg);
       }
+      #herbLabels:not([hidden]) + header::before {
+        content: '';
+        position: absolute;
+        z-index: -1;
+        inset: -95% -62%;
+        background: radial-gradient(ellipse closest-side, #fff3cfef, #fff1c8cc 32%, #fff4d36b 62%, transparent);
+      }
       h1 {
         font:
-          normal clamp(32px, 3.37vw, 76px)/0.9 Brush,
+          normal clamp(32px, 3.37vw, 76px) / 0.94 Brush,
           serif;
-        letter-spacing: -0.06em;
+        letter-spacing: 0.005em;
+        -webkit-text-stroke: 0.017em;
         margin: 0;
       }
       h1 span {
         display: block;
         margin-left: 0.78em;
+        letter-spacing: -0.06em;
+        -webkit-text-stroke: 0;
       }
       b {
         color: #fff3cc;
@@ -200,7 +210,32 @@
       #musicBtn.off .note {
         opacity: 0.45;
       }
-      .clean :is(aside, header, nav) {
+      #herbLabels {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        font-family: Brush, 'Songti SC', serif;
+      }
+      .herb-name {
+        position: absolute;
+        transform: translate(-50%, -50%);
+        white-space: nowrap;
+        letter-spacing: 0.045em;
+        line-height: 1;
+        padding: 0.108em 0.61em 0.16em 0.66em;
+        color: #4c2b1d;
+        border: 1px solid #7e4526;
+        border-radius: 0.26em 0.18em 0.27em 0.21em;
+        background:
+          radial-gradient(circle at 0.32em 50%, #99613d 0.056em, transparent 0.086em),
+          radial-gradient(circle at calc(100% - 0.32em) 50%, #99613d 0.056em, transparent 0.086em),
+          linear-gradient(171deg, #f6cd85, #ffedbb 28%, #fce1a5 70%, #ecc584);
+        box-shadow:
+          inset 0 0 0 1px #fff0c499,
+          0 1.5px 0 #824c2b,
+          0 3px 3px #48271368;
+      }
+      .clean :is(aside, header, nav, #herbLabels) {
         opacity: 0;
         pointer-events: none;
         visibility: hidden;
@@ -257,11 +292,12 @@
   <body>
     <canvas
       id="view"
-      aria-label="可旋转缩放的山居画卷，拖动旋转，滚轮缩放，右键平移，双击小院、麦田、茶寮、桃树或溪桥可看近景"
+      aria-label="可旋转缩放的山居画卷，拖动旋转，滚轮缩放，右键平移，双击小院、药圃、茶寮、桃树或溪桥可看近景"
     ></canvas>
+    <div id="herbLabels" role="group" aria-label="药圃名牌" hidden></div>
     <header>
       <h1>
-        云岫<span
+        烁皓<span
           >山居<b>谷<br />雨</b></span
         >
       </h1>
@@ -322,7 +358,7 @@
         </svg>
       </button>
     </nav>
-    <div id="loading" role="status">云岫山居</div>
+    <div id="loading" role="status">烁皓山居</div>
     <script>
       window.addEventListener('error', () => {
         document.querySelector('#loading').textContent = '画卷加载失败，请使用支持 WebGL 2 的浏览器打开。';
@@ -332,6 +368,7 @@
     <script src="paint.js"></script>
     <script src="land.js"></script>
     <script src="garden.js"></script>
+    <script src="herbs.js"></script>
     <script src="village.js"></script>
     <script src="main.js"></script>
   </body>
