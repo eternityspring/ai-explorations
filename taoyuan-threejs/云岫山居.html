@@ -120,7 +120,25 @@
         border-radius: 50%;
         touch-action: manipulation;
       }
+      aside a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #604536;
+        transition:
+          transform 0.25s,
+          background 0.25s;
+      }
+      aside a svg {
+        fill: currentColor;
+        stroke: none;
+      }
+      a:focus-visible {
+        outline: 3px solid #c35c2f;
+        outline-offset: 2px;
+      }
       @media (hover: hover) {
+        aside a:hover,
         button:hover {
           transform: translateY(-2px);
           background: #f4cd8b;
@@ -130,6 +148,7 @@
         outline: 3px solid #c35c2f;
         outline-offset: 2px;
       }
+      aside a,
       aside button,
       #reveal {
         width: 42px;
@@ -216,6 +235,7 @@
           top: 16px;
           right: 14px;
         }
+        aside a,
         aside button {
           width: 36px;
           height: 36px;
@@ -388,6 +408,19 @@ OTHER DEALINGS IN THE FONT SOFTWARE.
           <path fill="#98b286" d="m5 16 5-7 3.5 5 2-2.5 3.5 4.5Z" />
         </svg>
       </button>
+      <a
+        href="https://github.com/eternityspring/ai-explorations"
+        target="_blank"
+        rel="noopener"
+        title="在 GitHub 查看源码"
+        aria-label="在 GitHub 查看源码"
+      >
+        <svg viewBox="0 0 24 24">
+          <path
+            d="M12 2a10 10 0 0 0-3.16 19.49c.5.09.68-.22.68-.48v-1.7c-2.78.6-3.37-1.34-3.37-1.34-.46-1.16-1.11-1.47-1.11-1.47-.91-.62.07-.6.07-.6 1 .07 1.53 1.03 1.53 1.03.9 1.52 2.34 1.08 2.91.83.09-.65.35-1.09.63-1.34-2.22-.25-4.55-1.11-4.55-4.94 0-1.09.39-1.98 1.03-2.68-.1-.25-.45-1.27.1-2.64 0 0 .84-.27 2.75 1.02a9.6 9.6 0 0 1 5 0c1.91-1.29 2.75-1.02 2.75-1.02.55 1.37.2 2.39.1 2.64.64.7 1.03 1.59 1.03 2.68 0 3.84-2.34 4.68-4.57 4.93.36.31.68.92.68 1.85v2.74c0 .27.18.58.69.48A10 10 0 0 0 12 2Z"
+          />
+        </svg>
+      </a>
     </aside>
     <button id="reveal" title="显示界面 (H)" aria-label="显示界面">
       <svg viewBox="0 0 24 24"><path d="M4 9h5V4m6 0v5h5m0 6h-5v5M9 20v-5H4" /></svg>
