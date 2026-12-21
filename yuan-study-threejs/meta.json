@@ -1,0 +1,40 @@
+{
+  "slug": "yuan-study-threejs",
+  "title": "世子书房：一间能走进去的元代书房",
+  "titleEn": "The Prince's Study — walk into a Yuan dynasty scholar's room",
+  "date": "2026-12-21",
+  "tags": [
+    "创意编程",
+    "三维场景",
+    "交互"
+  ],
+  "tagsEn": [
+    "Creative coding",
+    "3D",
+    "Interactive"
+  ],
+  "models": [
+    "OpenAI Codex",
+    "Three.js r180",
+    "WebGL 2"
+  ],
+  "summary": "从一张室内图推算出整间书房。书案、罗汉床、书柜、四联画和窗外庭院都由 Three.js 代码搭成，拖动转身，点地面走过去，六个机位一键切换。",
+  "summaryEn": "A whole Yuan dynasty study rebuilt from a single interior image. The desk, daybed, bookcases, four hanging scrolls and the courtyard outside are all built in Three.js code. Drag to look around, click the floor to walk, or jump between six preset views.",
+  "notes": [
+    [
+      "所有画面都来自同一个三维场景，换任何角度，家具位置和窗格光影都对得上。存下来的视角可以直接当视频生成的场景参考图。",
+      "Every view comes from the same 3D scene, so furniture and window shadows line up from any angle. Saved views work as scene reference images for video generation."
+    ],
+    [
+      "右上角相机按钮保存当前视角的纯场景图，不带界面。",
+      "The camera button in the top-right corner saves the current view as a clean image without the UI."
+    ],
+    [
+      "拖动转身，点地面或 WASD 行走，Q / E 升降；「方位」里有六个预设视角，按 H 隐藏界面。",
+      "Drag to look around, click the floor or use WASD to walk, Q / E to change height. Open 方位 for six preset views, and press H to hide the controls."
+    ]
+  ],
+  "demo": "index.html",
+  "video": "demo.mp4",
+  "cover": "cover.jpg"
+}

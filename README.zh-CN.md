@@ -11,6 +11,7 @@
 <!-- evals:start -->
 | Demo | 模型 |
 |---|---|
+| [世子书房：一间能走进去的元代书房](https://eternityspring.github.io/ai-explorations/yuan-study-threejs/) | OpenAI Codex, Three.js r180, WebGL 2 |
 | [烁皓山居，山间药圃十二味](https://eternityspring.github.io/ai-explorations/taoyuan-threejs/) | OpenAI Codex, Three.js r160, WebGL |
 | [MiniMax H3 LoRA 导航：62 条按用途分类，14 条附实测结论](https://eternityspring.github.io/ai-explorations/h3-lora-nav/) | MiniMax-H3 (FL2VA / Ref2VA), Pika H3 Flex, pi-H3, LightX2V Turbo, ORB360 LoRA, H3 Dials |
 | [MiniMax H3-Image 实测：一张图转出四面和俯视，侧面比 Qwen Image 2.1 准](https://eternityspring.github.io/ai-explorations/h3-image-multiview/) | MiniMax-H3-Image (Comfy-Org int8), Qwen Image 2.1 (int8), Claude Opus 5.5 (judge), ComfyUI 0.45 |

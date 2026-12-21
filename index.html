@@ -20,7 +20,7 @@
 <meta property="og:title" content="AI Explorations · AI 探索笔记">
 <meta property="og:description" content="Hands-on tests and interactive demos of AI models. 一些 AI 模型的实测和可以直接上手玩的 demo。">
 <meta property="og:url" content="https://eternityspring.github.io/ai-explorations/">
-<meta property="og:image" content="https://eternityspring.github.io/ai-explorations/taoyuan-threejs/preview-herbs.png">
+<meta property="og:image" content="https://eternityspring.github.io/ai-explorations/yuan-study-threejs/cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root { --bg:#f6f3ee; --card:#fffdf9; --ink:#1d1b18; --muted:#78716a; --line:#e4ddd2; --chip:#efe9df; --accent:#d6402a; --accent-ink:#fff; }
@@ -114,6 +114,21 @@ footer a { color:inherit; }
     <button type="button" aria-pressed="false" data-tag="人物一致性"><span class="zh ">人物一致性</span><span class="en " lang="en">Character consistency</span></button>
   </nav>
   <section class="grid">
+  <article class="card" data-tags="创意编程|三维场景|交互">
+    <a class="cover" href="yuan-study-threejs/index.html" data-demo aria-label="The Prince's Study — walk into a Yuan dynasty scholar's room">
+      <img src="yuan-study-threejs/cover.jpg" alt="" loading="lazy">
+      <video muted loop playsinline preload="none" data-src="yuan-study-threejs/demo.mp4"></video>
+      <span class="play"><span class="zh ">打开 demo</span><span class="en " lang="en">Open demo</span></span>
+    </a>
+    <div class="body">
+      <p class="meta"><time datetime="2026-12-21">2026-12-21</time><span class="tag"><span class="zh ">创意编程</span><span class="en " lang="en">Creative coding</span></span><span class="tag"><span class="zh ">三维场景</span><span class="en " lang="en">3D</span></span><span class="tag"><span class="zh ">交互</span><span class="en " lang="en">Interactive</span></span></p>
+      <h2><span class="zh ">世子书房：一间能走进去的元代书房</span><span class="en " lang="en">The Prince's Study — walk into a Yuan dynasty scholar's room</span></h2>
+      <p class="zh sum">从一张室内图推算出整间书房。书案、罗汉床、书柜、四联画和窗外庭院都由 Three.js 代码搭成，拖动转身，点地面走过去，六个机位一键切换。</p><p class="en sum" lang="en">A whole Yuan dynasty study rebuilt from a single interior image. The desk, daybed, bookcases, four hanging scrolls and the courtyard outside are all built in Three.js code. Drag to look around, click the floor to walk, or jump between six preset views.</p>
+      <p class="models"><code>OpenAI Codex</code><code>Three.js r180</code><code>WebGL 2</code></p>
+      <details><summary><span class="zh ">要点</span><span class="en " lang="en">Notes</span></summary><ul><li><span class="zh ">所有画面都来自同一个三维场景，换任何角度，家具位置和窗格光影都对得上。存下来的视角可以直接当视频生成的场景参考图。</span><span class="en " lang="en">Every view comes from the same 3D scene, so furniture and window shadows line up from any angle. Saved views work as scene reference images for video generation.</span></li><li><span class="zh ">右上角相机按钮保存当前视角的纯场景图，不带界面。</span><span class="en " lang="en">The camera button in the top-right corner saves the current view as a clean image without the UI.</span></li><li><span class="zh ">拖动转身，点地面或 WASD 行走，Q / E 升降；「方位」里有六个预设视角，按 H 隐藏界面。</span><span class="en " lang="en">Drag to look around, click the floor or use WASD to walk, Q / E to change height. Open 方位 for six preset views, and press H to hide the controls.</span></li></ul></details>
+      <p class="links"><a class="btn primary" href="yuan-study-threejs/index.html" data-demo><span class="zh ">打开 demo</span><span class="en " lang="en">Open demo</span> ↗</a><a class="btn" href="yuan-study-threejs/demo.mp4"><span class="zh ">演示视频</span><span class="en " lang="en">Video</span></a></p>
+    </div>
+  </article>
   <article class="card" data-tags="创意编程|三维场景|交互">
     <a class="cover" href="taoyuan-threejs/index.html?view=herbs" data-demo aria-label="Shuohao Village — Twelve herbs in a mountain garden">
       <img src="taoyuan-threejs/preview-herbs.png" alt="" loading="lazy">
@@ -250,7 +265,7 @@ footer a { color:inherit; }
     </div>
   </article>
   </section>
-  <footer><span class="zh ">共 9 个 demo</span><span class="en " lang="en">9 demos</span> · <a href="https://github.com/eternityspring/ai-explorations">GitHub</a></footer>
+  <footer><span class="zh ">共 10 个 demo</span><span class="en " lang="en">10 demos</span> · <a href="https://github.com/eternityspring/ai-explorations">GitHub</a></footer>
 </main>
 <script>
 // 语言切换：记住选择、地址栏改成 ?lang=…；点进 demo 的链接带上当前语言

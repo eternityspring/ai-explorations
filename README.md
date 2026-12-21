@@ -11,6 +11,7 @@ Hands-on tests of AI models, with interactive demos you can play with right in t
 <!-- evals:start -->
 | Demo | Models |
 |---|---|
+| [The Prince's Study — walk into a Yuan dynasty scholar's room](https://eternityspring.github.io/ai-explorations/yuan-study-threejs/) | OpenAI Codex, Three.js r180, WebGL 2 |
 | [Shuohao Village — Twelve herbs in a mountain garden](https://eternityspring.github.io/ai-explorations/taoyuan-threejs/) | OpenAI Codex, Three.js r160, WebGL |
 | [MiniMax H3 LoRA guide — 62 add-ons sorted by use, 14 with my own test results](https://eternityspring.github.io/ai-explorations/h3-lora-nav/) | MiniMax-H3 (FL2VA / Ref2VA), Pika H3 Flex, pi-H3, LightX2V Turbo, ORB360 LoRA, H3 Dials |
 | [MiniMax H3-Image — turns one photo into front, back, side and top views, and gets the sides right where Qwen Image 2.1 doesn't](https://eternityspring.github.io/ai-explorations/h3-image-multiview/) | MiniMax-H3-Image (Comfy-Org int8), Qwen Image 2.1 (int8), Claude Opus 5.5 (judge), ComfyUI 0.45 |
