@@ -22,6 +22,14 @@
 | [寻猫：一页可以转的漫画](https://eternityspring.github.io/ai-explorations/lost-cat-comic/) | Qwen Image 2.1, MiniMax-H3 Ref2VA, ORB360 LoRA (step 1500), three.js |
 <!-- evals:end -->
 
+## 工作流
+
+拖进 ComfyUI 就能跑的工作流。每个文件夹里有工作流 JSON、写明所需模型的 README 和示例输出。
+
+| 工作流 | 模型 |
+|---|---|
+| [MiniMax H3 写实感工作流：SenseNova U1.6 直出 4096×2304 带皮肤瑕疵的首帧，H3 生成 10 秒视频](workflow/candid-portrait-video/README.zh-CN.md) | SenseNova U1.6（int8）及其提示词增强模型, MiniMax-H3 FL2VA (pruned int8), Pika H3 Flex LoRA |
+
 ## 结构
 
 ```
@@ -31,6 +39,7 @@ assets/nav.js           每个 demo 右上角的小导航（回首页 + GitHub �
   index.html            demo 页面
   meta.json             首页卡片信息：标题、日期、标签、模型、简介、要点
   cover.jpg  demo.mp4   封面和演示视频（可选）
+workflow/<英文短名>/     ComfyUI 工作流：工作流 JSON、README、示例图和视频
 tools/publish.mjs       发布一个评测
 tools/build_index.mjs   重建首页和两份 README 里的列表
 ```

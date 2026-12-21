@@ -22,6 +22,14 @@ Hands-on tests of AI models, with interactive demos you can play with right in t
 | [Lost Cat — a comic page you can spin](https://eternityspring.github.io/ai-explorations/lost-cat-comic/) | Qwen Image 2.1, MiniMax-H3 Ref2VA, ORB360 LoRA (step 1500), three.js |
 <!-- evals:end -->
 
+## Workflows
+
+ComfyUI workflows to drag in and run. Each folder has the workflow JSON, a README listing the models it needs, and an example output.
+
+| Workflow | Models |
+|---|---|
+| [MiniMax H3 realistic-look workflow — SenseNova U1.6 makes a 4096×2304 first frame with real skin texture, H3 turns it into a 10-second video](workflow/candid-portrait-video/) | SenseNova U1.6 (int8) + its prompt enhancer, MiniMax-H3 FL2VA (pruned int8), Pika H3 Flex LoRA |
+
 ## Layout
 
 ```
@@ -31,6 +39,7 @@ assets/nav.js           Corner nav injected into every demo: back to the gallery
   index.html            The demo page
   meta.json             Card info: title, date, tags, models, summary, notes
   cover.jpg  demo.mp4   Cover image and demo video (optional)
+workflow/<short-name>/  ComfyUI workflows: workflow JSON, README, example image and video
 tools/publish.mjs       Publish a demo
 tools/build_index.mjs   Rebuild the gallery and the demo lists in both READMEs
 ```
