@@ -1,0 +1,44 @@
+{
+  "slug": "threejs-character-build",
+  "title": "两张立绘，用 Three.js 建成 3D",
+  "titleEn": "Two drawings, one 3D character — built in Three.js",
+  "date": "2026-12-26",
+  "tags": [
+    "创意编程",
+    "角色建模",
+    "交互"
+  ],
+  "tagsEn": [
+    "Creative coding",
+    "Character modeling",
+    "Interactive"
+  ],
+  "models": [
+    "Three.js r188",
+    "Google GNM Body v4",
+    "ACE Music V1 Flash"
+  ],
+  "summary": "照正面、侧面两张二次元立绘，用代码建出能转 360° 的角色。页面回放 20 步建模过程，每一步都能看到对应的代码，也能随时停下来拖着转。",
+  "summaryEn": "An anime character built in code from a front and a side drawing, viewable from any angle. The page replays all 20 modeling steps next to the code behind each one. Pause anytime and drag to look around. The page itself is in Chinese.",
+  "notes": [
+    [
+      "只对正面图做，正面轮廓重合 96%，转到侧面却像块板子。加上侧面图重做后，侧面重合度从 85.7% 升到 95.2%，正面从 96.3% 略降到 95.8%。",
+      "Matching only the front drawing gave 96% overlap, yet the side view looked like a flat board. Rebuilding it with a side drawing raised side overlap from 85.7% to 95.2%, while the front slipped slightly from 96.3% to 95.8%."
+    ],
+    [
+      "手最难捏。用管子拼的手太硬，最后手臂和手换成 Google 开源人体模型 GNM Body v4 的网格，再按两张图拟合。",
+      "Hands were the hardest part. Hands made from tubes looked stiff, so the arms and hands now use meshes from Google's open GNM Body v4, fitted to both drawings."
+    ],
+    [
+      "侧栏留着 9 轮返工记录，每一轮哪里不对、怎么改的都能点开看。",
+      "The sidebar keeps all 9 rounds of rework, with what was wrong and how it was fixed."
+    ],
+    [
+      "背面没有参考图，是推断的；发尾也比原图碎一些。它是静态模型，不能摆动作。",
+      "There was no back drawing, so the back is inferred, and the hair tips are choppier than in the original. The model is static and can't be posed."
+    ]
+  ],
+  "demo": "index.html",
+  "video": "demo.mp4",
+  "cover": "cover.jpg"
+}

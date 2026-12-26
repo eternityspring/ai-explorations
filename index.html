@@ -20,7 +20,7 @@
 <meta property="og:title" content="AI Explorations · AI 探索笔记">
 <meta property="og:description" content="Hands-on tests and interactive demos of AI models. 一些 AI 模型的实测和可以直接上手玩的 demo。">
 <meta property="og:url" content="https://eternityspring.github.io/ai-explorations/">
-<meta property="og:image" content="https://eternityspring.github.io/ai-explorations/yuan-study-threejs/cover.jpg">
+<meta property="og:image" content="https://eternityspring.github.io/ai-explorations/threejs-character-build/cover.jpg">
 <meta name="twitter:card" content="summary_large_image">
 <style>
 :root { --bg:#f6f3ee; --card:#fffdf9; --ink:#1d1b18; --muted:#78716a; --line:#e4ddd2; --chip:#efe9df; --accent:#d6402a; --accent-ink:#fff; }
@@ -95,8 +95,9 @@ footer a { color:inherit; }
   <nav class="filters" aria-label="Filter">
     <button type="button" aria-pressed="true" data-tag=""><span class="zh ">全部</span><span class="en " lang="en">All</span></button>
     <button type="button" aria-pressed="false" data-tag="创意编程"><span class="zh ">创意编程</span><span class="en " lang="en">Creative coding</span></button>
-    <button type="button" aria-pressed="false" data-tag="三维场景"><span class="zh ">三维场景</span><span class="en " lang="en">3D</span></button>
+    <button type="button" aria-pressed="false" data-tag="角色建模"><span class="zh ">角色建模</span><span class="en " lang="en">Character modeling</span></button>
     <button type="button" aria-pressed="false" data-tag="交互"><span class="zh ">交互</span><span class="en " lang="en">Interactive</span></button>
+    <button type="button" aria-pressed="false" data-tag="三维场景"><span class="zh ">三维场景</span><span class="en " lang="en">3D</span></button>
     <button type="button" aria-pressed="false" data-tag="视频生成"><span class="zh ">视频生成</span><span class="en " lang="en">Video generation</span></button>
     <button type="button" aria-pressed="false" data-tag="加速 LoRA"><span class="zh ">加速 LoRA</span><span class="en " lang="en">Speed-up LoRA</span></button>
     <button type="button" aria-pressed="false" data-tag="导航"><span class="zh ">导航</span><span class="en " lang="en">Directory</span></button>
@@ -114,6 +115,21 @@ footer a { color:inherit; }
     <button type="button" aria-pressed="false" data-tag="人物一致性"><span class="zh ">人物一致性</span><span class="en " lang="en">Character consistency</span></button>
   </nav>
   <section class="grid">
+  <article class="card" data-tags="创意编程|角色建模|交互">
+    <a class="cover" href="threejs-character-build/index.html" data-demo aria-label="Two drawings, one 3D character — built in Three.js">
+      <img src="threejs-character-build/cover.jpg" alt="" loading="lazy">
+      <video muted loop playsinline preload="none" data-src="threejs-character-build/demo.mp4"></video>
+      <span class="play"><span class="zh ">打开 demo</span><span class="en " lang="en">Open demo</span></span>
+    </a>
+    <div class="body">
+      <p class="meta"><time datetime="2026-12-26">2026-12-26</time><span class="tag"><span class="zh ">创意编程</span><span class="en " lang="en">Creative coding</span></span><span class="tag"><span class="zh ">角色建模</span><span class="en " lang="en">Character modeling</span></span><span class="tag"><span class="zh ">交互</span><span class="en " lang="en">Interactive</span></span></p>
+      <h2><span class="zh ">两张立绘，用 Three.js 建成 3D</span><span class="en " lang="en">Two drawings, one 3D character — built in Three.js</span></h2>
+      <p class="zh sum">照正面、侧面两张二次元立绘，用代码建出能转 360° 的角色。页面回放 20 步建模过程，每一步都能看到对应的代码，也能随时停下来拖着转。</p><p class="en sum" lang="en">An anime character built in code from a front and a side drawing, viewable from any angle. The page replays all 20 modeling steps next to the code behind each one. Pause anytime and drag to look around. The page itself is in Chinese.</p>
+      <p class="models"><code>Three.js r188</code><code>Google GNM Body v4</code><code>ACE Music V1 Flash</code></p>
+      <details><summary><span class="zh ">要点</span><span class="en " lang="en">Notes</span></summary><ul><li><span class="zh ">只对正面图做，正面轮廓重合 96%，转到侧面却像块板子。加上侧面图重做后，侧面重合度从 85.7% 升到 95.2%，正面从 96.3% 略降到 95.8%。</span><span class="en " lang="en">Matching only the front drawing gave 96% overlap, yet the side view looked like a flat board. Rebuilding it with a side drawing raised side overlap from 85.7% to 95.2%, while the front slipped slightly from 96.3% to 95.8%.</span></li><li><span class="zh ">手最难捏。用管子拼的手太硬，最后手臂和手换成 Google 开源人体模型 GNM Body v4 的网格，再按两张图拟合。</span><span class="en " lang="en">Hands were the hardest part. Hands made from tubes looked stiff, so the arms and hands now use meshes from Google's open GNM Body v4, fitted to both drawings.</span></li><li><span class="zh ">侧栏留着 9 轮返工记录，每一轮哪里不对、怎么改的都能点开看。</span><span class="en " lang="en">The sidebar keeps all 9 rounds of rework, with what was wrong and how it was fixed.</span></li><li><span class="zh ">背面没有参考图，是推断的；发尾也比原图碎一些。它是静态模型，不能摆动作。</span><span class="en " lang="en">There was no back drawing, so the back is inferred, and the hair tips are choppier than in the original. The model is static and can't be posed.</span></li></ul></details>
+      <p class="links"><a class="btn primary" href="threejs-character-build/index.html" data-demo><span class="zh ">打开 demo</span><span class="en " lang="en">Open demo</span> ↗</a><a class="btn" href="threejs-character-build/demo.mp4"><span class="zh ">演示视频</span><span class="en " lang="en">Video</span></a></p>
+    </div>
+  </article>
   <article class="card" data-tags="创意编程|三维场景|交互">
     <a class="cover" href="yuan-study-threejs/index.html" data-demo aria-label="The Prince's Study — walk into a Yuan dynasty scholar's room">
       <img src="yuan-study-threejs/cover.jpg" alt="" loading="lazy">
@@ -265,7 +281,7 @@ footer a { color:inherit; }
     </div>
   </article>
   </section>
-  <footer><span class="zh ">共 10 个 demo</span><span class="en " lang="en">10 demos</span> · <a href="https://github.com/eternityspring/ai-explorations">GitHub</a></footer>
+  <footer><span class="zh ">共 11 个 demo</span><span class="en " lang="en">11 demos</span> · <a href="https://github.com/eternityspring/ai-explorations">GitHub</a></footer>
 </main>
 <script>
 // 语言切换：记住选择、地址栏改成 ?lang=…；点进 demo 的链接带上当前语言
